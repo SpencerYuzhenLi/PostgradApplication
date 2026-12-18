@@ -1,7 +1,6 @@
 package com.yuzhenli.postgradapplication.controllers;
 
 import com.yuzhenli.postgradapplication.dtos.ManagedRefereeDto;
-import com.yuzhenli.postgradapplication.dtos.RefereeAccessLinkDto;
 import com.yuzhenli.postgradapplication.dtos.RefereeWriteDto;
 import com.yuzhenli.postgradapplication.services.RefereeService;
 import lombok.RequiredArgsConstructor;
@@ -49,22 +48,5 @@ public class RefereeController {
             @PathVariable Integer id
     ) {
         refereeService.deleteReferee(id);
-    }
-
-    @PostMapping("/{id}/access-link")
-    public RefereeAccessLinkDto
-    generateAccessLink(
-            @PathVariable Integer id
-    ) {
-        return refereeService
-                .generateAccessLink(id);
-    }
-
-    @DeleteMapping("/{id}/access-link")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void revokeAccess(
-            @PathVariable Integer id
-    ) {
-        refereeService.revokeAccess(id);
     }
 }

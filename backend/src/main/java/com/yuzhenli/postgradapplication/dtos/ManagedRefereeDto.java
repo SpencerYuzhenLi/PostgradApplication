@@ -6,7 +6,6 @@ public record ManagedRefereeDto(
         Integer id,
         String name,
         String email,
-        boolean accessActive,
         List<RefereeProgrammeAssignmentDto> programmes
 ) {
 }

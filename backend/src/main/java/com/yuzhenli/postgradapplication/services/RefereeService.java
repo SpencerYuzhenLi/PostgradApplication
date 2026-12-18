@@ -1,13 +1,11 @@
 package com.yuzhenli.postgradapplication.services;
 
 import com.yuzhenli.postgradapplication.dtos.ManagedRefereeDto;
-import com.yuzhenli.postgradapplication.dtos.RefereeAccessLinkDto;
 import com.yuzhenli.postgradapplication.dtos.RefereeWriteDto;
 import com.yuzhenli.postgradapplication.entities.Referee;
 import com.yuzhenli.postgradapplication.mappers.RefereeMapper;
 import com.yuzhenli.postgradapplication.repositories.RefereeRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,9 +20,6 @@ public class RefereeService {
 
     private final RefereeRepository refereeRepository;
     private final RefereeMapper refereeMapper;
-    private final RefereeAccessTokenService refereeAccessTokenService;
-    @Value("${app.referee-base-url}")
-    private String refereeBaseUrl;
 
     public List<ManagedRefereeDto> getAllReferees() {
         return refereeRepository
@@ -143,59 +138,6 @@ public class RefereeService {
         refereeRepository.delete(referee);
     }
 
-    @Transactional
-    public RefereeAccessLinkDto generateAccessLink(
-            Integer id
-    ) {
-        Referee referee =
-                refereeRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new ResponseStatusException(
-                                        HttpStatus.NOT_FOUND,
-                                        "Referee not found."
-                                )
-                        );
-
-        String rawToken =
-                refereeAccessTokenService
-                        .generateToken();
-
-        String tokenHash =
-                refereeAccessTokenService
-                        .hashToken(rawToken);
-
-        referee.setAccessTokenHash(
-                tokenHash
-        );
-
-        String accessUrl =
-                buildAccessUrl(rawToken);
-
-        return new RefereeAccessLinkDto(
-                accessUrl
-        );
-    }
-
-    @Transactional
-    public void revokeAccess(
-            Integer id
-    ) {
-        Referee referee =
-                refereeRepository
-                        .findById(id)
-                        .orElseThrow(() ->
-                                new ResponseStatusException(
-                                        HttpStatus.NOT_FOUND,
-                                        "Referee not found."
-                                )
-                        );
-
-        referee.setAccessTokenHash(
-                null
-        );
-    }
-
     private String requireValue(
             String value,
             String message
@@ -224,18 +166,5 @@ public class RefereeService {
         }
 
         return value.trim();
-    }
-
-    private String buildAccessUrl(
-            String rawToken
-    ) {
-        String baseUrl =
-                refereeBaseUrl.endsWith("/")
-                        ? refereeBaseUrl
-                        : refereeBaseUrl + "/";
-
-        return baseUrl +
-                "?t=" +
-                rawToken;
     }
 }

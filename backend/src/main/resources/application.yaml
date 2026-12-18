@@ -1,12 +1,6 @@
-app:
-  referee-base-url: ${REFEREE_BASE_URL:http://localhost:5173/referee}
-
 server:
   address: 127.0.0.1
-  port: ${PORT:8080}
-
-manager:
-  api-key: ${MANAGER_API_KEY:}
+  port: 8080
 
 spring:
   datasource:

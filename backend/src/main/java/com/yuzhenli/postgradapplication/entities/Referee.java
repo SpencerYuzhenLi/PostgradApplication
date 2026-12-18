@@ -26,13 +26,6 @@ public class Referee {
     @Column(name = "email")
     private String email;
 
-    @Column(
-            name = "access_token_hash",
-            length = 64,
-            unique = true
-    )
-    private String accessTokenHash;
-
     @OneToMany(
             mappedBy = "referee",
             cascade = CascadeType.ALL,

@@ -23,11 +23,6 @@ public interface RefereeMapper {
     );
 
     @Mapping(
-            target = "accessActive",
-            expression =
-                    "java(referee.getAccessTokenHash() != null)"
-    )
-    @Mapping(
             target = "programmes",
             source = "programmeReferees"
     )

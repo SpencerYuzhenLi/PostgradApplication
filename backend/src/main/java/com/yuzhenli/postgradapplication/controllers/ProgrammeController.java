@@ -2,7 +2,6 @@ package com.yuzhenli.postgradapplication.controllers;
 
 import com.yuzhenli.postgradapplication.dtos.ProgrammeDto;
 import com.yuzhenli.postgradapplication.dtos.ProgrammeWriteDto;
-import com.yuzhenli.postgradapplication.dtos.RefereeProgrammeDto;
 import com.yuzhenli.postgradapplication.services.ProgrammeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
