@@ -110,11 +110,6 @@
     font-size: 0.8rem;
 }
 
-.form-readonly-field {
-    color: var(--text);
-    cursor: not-allowed;
-}
-
 .form-field > span {
     color: var(--text-h);
 }
@@ -166,9 +161,6 @@
     outline-offset: 1px;
 }
 
-.form-field > input.form-readonly-field:hover {
-    border-color: var(--border);
-}
 
 
 /* ---------- Text area ---------- */

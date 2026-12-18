@@ -2,6 +2,7 @@ app:
   referee-base-url: ${REFEREE_BASE_URL:http://localhost:5173/referee}
 
 server:
+  address: 127.0.0.1
   port: ${PORT:8080}
 
 manager:
@@ -9,9 +10,9 @@ manager:
 
 spring:
   datasource:
-    url: jdbc:postgresql://${PGHOST:localhost}:${PGPORT:5432}/${PGDATABASE:postgrad_application_db}
-    username: ${PGUSER:postgres}
-    password: ${PGPASSWORD:${POSTGRES_PASSWORD}}
+    url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
+    username: ${PGUSER}
+    password: ${PGPASSWORD}
 
   flyway:
     enabled: true

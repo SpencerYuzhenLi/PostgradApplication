@@ -7,8 +7,6 @@ export interface ManagedReferee {
     name: string
     email: string | null
 
-    accessActive: boolean
-
     programmes:
         RefereeProgrammeAssignment[]
 }

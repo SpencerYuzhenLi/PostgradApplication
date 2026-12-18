@@ -143,12 +143,6 @@
     letter-spacing: 0.06em;
 }
 
-.referee-details-section-content {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-}
-
 
 /* ---------- Section header ---------- */
 
@@ -261,22 +255,12 @@
     white-space: nowrap;
 }
 
-.referee-reference-deadline {
-    color: var(--text);
-}
-
 .referee-reference-empty {
     margin: 0;
 
     color: var(--text);
 
     font-size: 0.8rem;
-}
-
-.referee-reference-status {
-    min-width: 5.5rem;
-
-    text-align: right;
 }
 
 

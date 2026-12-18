@@ -314,7 +314,6 @@ function App() {
 
     useEffect(() => {
         if (!loading) {
-            setShowLoading(false)
             return
         }
 
@@ -813,21 +812,6 @@ function App() {
                                 current === refereeId
                                     ? null
                                     : current
-                        )
-                    }}
-                    onAccessChanged={(
-                        refereeId,
-                        accessActive
-                    ) => {
-                        setReferees(current =>
-                            current.map(referee =>
-                                referee.id === refereeId
-                                    ? {
-                                        ...referee,
-                                        accessActive,
-                                    }
-                                    : referee
-                            )
                         )
                     }}
                 />

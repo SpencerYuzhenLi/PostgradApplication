@@ -1,14 +1,9 @@
-import './RefereeFormModal.css'
-import { useEffect, useRef, useState } from 'react'
-import { FormSection } from '../../shared/components/FormSection'
-import { FormReadOnlyField } from '../../shared/components/FormReadOnlyField'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ManagedReferee } from '../types/ManagedReferee'
 import { RefereeForm, getRefereeFormValues, type RefereeFormValues } from './RefereeForm'
 import { RefereeDeleteConfirmation } from './RefereeDeleteConfirmation'
 import { DiscardConfirmation } from '../../shared/components/DiscardConfirmation'
 import { MessageDialog } from '../../shared/components/MessageDialog'
-import { RefereeAccessConfirmation } from './RefereeAccessConfirmation'
-import { RefereeAccessLinkDialog } from './RefereeAccessLinkDialog'
 import { managerFetch } from '../utils/managerApi'
 import { getResponseError } from '../../shared/utils/api'
 import { toRefereeWriteRequest } from '../types/RefereeWriteRequest'
@@ -21,10 +16,6 @@ interface RefereeFormModalProps {
     onCreated?: (referee: ManagedReferee) => void
     onUpdated?: (referee: ManagedReferee) => void
     onDeleted?: (refereeId: number) => void
-    onAccessChanged?: (
-        refereeId: number,
-        accessActive: boolean
-    ) => void
 }
 
 export function RefereeFormModal({
@@ -34,7 +25,6 @@ export function RefereeFormModal({
     onCreated,
     onUpdated,
     onDeleted,
-    onAccessChanged,
 }: RefereeFormModalProps) {
 
     const title =
@@ -76,28 +66,9 @@ export function RefereeFormModal({
         useState<string | null>(null)
 
     const [
-        updatingAccess,
-        setUpdatingAccess,
-    ] = useState(false)
-
-    const [
-        generatedAccessUrl,
-        setGeneratedAccessUrl,
-    ] = useState<string | null>(null)
-
-    const [
         deleteConfirmationOpen,
         setDeleteConfirmationOpen,
     ] = useState(false)
-
-    const [
-        accessConfirmation,
-        setAccessConfirmation,
-    ] = useState<
-        'regenerate' |
-        'revoke' |
-        null
-    >(null)
 
     const [
         messageDialog,
@@ -120,9 +91,7 @@ export function RefereeFormModal({
     const childDialogOpen =
         deleteConfirmationOpen ||
         discardConfirmationOpen ||
-        accessConfirmation !== null ||
-        messageDialog !== null ||
-        generatedAccessUrl !== null
+        messageDialog !== null
 
     useEffect(() => {
         if (childDialogOpen) {
@@ -211,6 +180,24 @@ export function RefereeFormModal({
             )
     }, [childDialogOpen])
 
+    const requestClose = useCallback(() => {
+        if (saving || deleting) {
+            return
+        }
+
+        if (dirty) {
+            setDiscardConfirmationOpen(true)
+            return
+        }
+
+        onClose()
+    }, [
+        saving,
+        deleting,
+        dirty,
+        onClose,
+    ])
+
     useEffect(() => {
         function handleKeyDown(
             event: KeyboardEvent
@@ -222,31 +209,23 @@ export function RefereeFormModal({
             event.preventDefault()
             event.stopPropagation()
 
-            if (generatedAccessUrl) {
-                setGeneratedAccessUrl(null)
-                return
-            }
-
             if (messageDialog) {
                 setMessageDialog(null)
                 return
             }
 
             if (deleteConfirmationOpen) {
+                if (deleting) {
+                    return
+                }
+
                 setDeleteConfirmationOpen(false)
                 setDeleteError(null)
                 return
             }
 
-            if (accessConfirmation) {
-                setAccessConfirmation(null)
-                return
-            }
-
             if (discardConfirmationOpen) {
-                setDiscardConfirmationOpen(
-                    false
-                )
+                setDiscardConfirmationOpen(false)
                 return
             }
 
@@ -266,14 +245,12 @@ export function RefereeFormModal({
                 true
             )
     }, [
-       dirty,
-       saving,
-       deleting,
-       messageDialog,
-       accessConfirmation,
-       deleteConfirmationOpen,
-       discardConfirmationOpen,
-   ])
+        messageDialog,
+        deleteConfirmationOpen,
+        discardConfirmationOpen,
+        deleting,
+        requestClose,
+    ])
 
     useEffect(() => {
         const previousOverflow =
@@ -287,131 +264,6 @@ export function RefereeFormModal({
                 previousOverflow
         }
     }, [])
-
-    function requestClose() {
-        if (
-            saving ||
-            deleting ||
-            updatingAccess
-        ) {
-            return
-        }
-
-        if (dirty) {
-            setDiscardConfirmationOpen(true)
-            return
-        }
-
-        onClose()
-    }
-
-    async function handleGenerateAccessLink() {
-        if (
-            mode !== 'edit' ||
-            !referee
-        ) {
-            return
-        }
-
-        setUpdatingAccess(true)
-
-        try {
-            const response =
-                await managerFetch(
-                    `/api/referees/${referee.id}/access-link`,
-                    {
-                        method: 'POST',
-                    }
-                )
-
-            if (!response.ok) {
-                throw new Error(
-                    await getResponseError(response)
-                )
-            }
-
-            const data: {
-                accessUrl: string
-            } = await response.json()
-
-            setAccessConfirmation(null)
-
-            onAccessChanged?.(
-                referee.id,
-                true
-            )
-
-            setGeneratedAccessUrl(
-                data.accessUrl
-            )
-        } catch (error) {
-            setAccessConfirmation(null)
-
-            setMessageDialog({
-                title:
-                    'Could not generate access link',
-
-                message:
-                    error instanceof TypeError
-                        ? 'Could not connect to the server.'
-                        : error instanceof Error
-                            ? error.message
-                            : 'An unexpected error occurred.',
-            })
-        } finally {
-            setUpdatingAccess(false)
-        }
-    }
-
-    async function handleRevokeAccess() {
-        if (
-            mode !== 'edit' ||
-            !referee
-        ) {
-            return
-        }
-
-        setUpdatingAccess(true)
-
-        try {
-            const response =
-                await managerFetch(
-                    `/api/referees/${referee.id}/access-link`,
-                    {
-                        method: 'DELETE',
-                    }
-                )
-
-            if (!response.ok) {
-                throw new Error(
-                    await getResponseError(response)
-                )
-            }
-
-            setAccessConfirmation(null)
-
-            onAccessChanged?.(
-                referee.id,
-                false
-            )
-        } catch (error) {
-            setAccessConfirmation(null)
-
-            setMessageDialog({
-                title:
-                    'Could not revoke access',
-
-                message:
-                    error instanceof TypeError
-                        ? 'Could not connect to the server.'
-                        : error instanceof Error
-                            ? error.message
-                            : 'An unexpected error occurred.',
-            })
-        } finally {
-            setUpdatingAccess(false)
-        }
-    }
 
     async function handleDelete() {
         if (
@@ -550,7 +402,7 @@ export function RefereeFormModal({
                         type="button"
                         className="neutral-action"
                         onClick={requestClose}
-                        disabled={saving || deleting || updatingAccess}
+                        disabled={saving || deleting}
                     >
                         Close
                     </button>
@@ -571,79 +423,6 @@ export function RefereeFormModal({
                                 })
                             }
                         />
-
-                        {mode === 'edit' && referee && (
-                            <FormSection
-                                title="Access"
-                                defaultOpen
-                            >
-                                <FormReadOnlyField
-                                    label="Status"
-                                    value={
-                                        referee.accessActive
-                                            ? 'Active'
-                                            : 'Not issued'
-                                    }
-                                />
-
-                                <div className="referee-access-actions">
-                                    {referee.accessActive ? (
-                                        <>
-                                            <button
-                                                type="button"
-                                                className="neutral-action"
-                                                onClick={() =>
-                                                    setAccessConfirmation(
-                                                        'regenerate'
-                                                    )
-                                                }
-                                                disabled={
-                                                    saving ||
-                                                    deleting ||
-                                                    updatingAccess
-                                                }
-                                            >
-                                                Generate new link
-                                            </button>
-
-                                            <button
-                                                type="button"
-                                                className="destructive-action"
-                                                onClick={() =>
-                                                    setAccessConfirmation(
-                                                        'revoke'
-                                                    )
-                                                }
-                                                disabled={
-                                                    saving ||
-                                                    deleting ||
-                                                    updatingAccess
-                                                }
-                                            >
-                                                Revoke access
-                                            </button>
-                                        </>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            className="neutral-action"
-                                            onClick={
-                                                handleGenerateAccessLink
-                                            }
-                                            disabled={
-                                                saving ||
-                                                deleting ||
-                                                updatingAccess
-                                            }
-                                        >
-                                            {updatingAccess
-                                                ? 'Generating...'
-                                                : 'Generate access link'}
-                                        </button>
-                                    )}
-                                </div>
-                            </FormSection>
-                        )}
                     </div>
                 </div>
 
@@ -656,7 +435,7 @@ export function RefereeFormModal({
                                 onClick={() =>
                                     setDeleteConfirmationOpen(true)
                                 }
-                                disabled={saving || deleting || updatingAccess}
+                                disabled={saving || deleting}
                             >
                                 Delete referee
                             </button>
@@ -668,7 +447,7 @@ export function RefereeFormModal({
                             type="button"
                             className="neutral-action"
                             onClick={requestClose}
-                            disabled={saving || deleting || updatingAccess}
+                            disabled={saving || deleting}
                         >
                             Cancel
                         </button>
@@ -677,7 +456,7 @@ export function RefereeFormModal({
                             type="submit"
                             form="referee-form"
                             className="form-modal-submit"
-                            disabled={saving || deleting || updatingAccess}
+                            disabled={saving || deleting}
                         >
                             {saving
                                 ? mode === 'add'
@@ -735,40 +514,6 @@ export function RefereeFormModal({
                         }
                     />
                 )}
-
-                {accessConfirmation &&
-                    referee && (
-                        <RefereeAccessConfirmation
-                            referee={referee}
-                            action={accessConfirmation}
-                            updating={updatingAccess}
-                            onCancel={() =>
-                                setAccessConfirmation(null)
-                            }
-                            onConfirm={
-                                accessConfirmation === 'regenerate'
-                                    ? handleGenerateAccessLink
-                                    : handleRevokeAccess
-                            }
-                        />
-                    )}
-
-                {generatedAccessUrl &&
-                    referee && (
-                        <RefereeAccessLinkDialog
-                            refereeName={
-                                referee.name
-                            }
-                            accessUrl={
-                                generatedAccessUrl
-                            }
-                            onClose={() =>
-                                setGeneratedAccessUrl(
-                                    null
-                                )
-                            }
-                        />
-                    )}
 
             </section>
         </div>

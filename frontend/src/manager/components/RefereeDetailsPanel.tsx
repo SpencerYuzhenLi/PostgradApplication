@@ -1,7 +1,6 @@
 import './RefereeDetailsPanel.css'
 import type { ManagedReferee } from '../types/ManagedReferee'
 import { useScrollable } from '../../shared/hooks/useScrollable'
-import { DetailRow } from '../../shared/components/DetailRow'
 
 interface RefereeDetailsPanelProps {
     referee: ManagedReferee
@@ -163,23 +162,6 @@ export function RefereeDetailsPanel({
                         No programmes assigned.
                     </p>
                 )}
-            </section>
-
-            <section className="referee-details-section">
-                <div className="referee-details-divider" />
-
-                <h2>Access</h2>
-
-                <div className="referee-details-section-content">
-                    <DetailRow
-                        label="Status"
-                        value={
-                            referee.accessActive
-                                ? 'Active'
-                                : 'Not issued'
-                        }
-                    />
-                </div>
             </section>
         </aside>
     )

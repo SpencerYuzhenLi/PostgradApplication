@@ -5,11 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:production": "vite --mode production-manager",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "build:referee": "tsc -b && vite build --mode referee"
+    "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
     "@tanstack/react-table": "^9.1.2",

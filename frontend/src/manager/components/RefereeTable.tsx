@@ -54,7 +54,6 @@ export function RefereeTable({
                             <col className="manager-referee-name-column" />
                             <col />
                             <col />
-                            <col />
                         </colgroup>
 
                         <thead>
@@ -70,17 +69,13 @@ export function RefereeTable({
                                 <th>
                                     References
                                 </th>
-
-                                <th>
-                                    Access
-                                </th>
                             </tr>
 
                             <tr
                                 className="manager-referee-header-boundary"
                                 aria-hidden="true"
                             >
-                                <th colSpan={4} />
+                                <th colSpan={3} />
                             </tr>
                         </thead>
 
@@ -150,15 +145,6 @@ export function RefereeTable({
                                                     referee
                                                         .programmes
                                                         .length
-                                                }
-                                            </td>
-
-                                            <td>
-                                                {
-                                                    referee
-                                                        .accessActive
-                                                        ? 'Active'
-                                                        : 'Not issued'
                                                 }
                                             </td>
                                         </tr>
