@@ -15,7 +15,6 @@ import java.util.Set;
 
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 @Getter
 @Setter
 @Entity
@@ -140,7 +139,6 @@ public class Programme {
             orphanRemoval = true
     )
     @OrderBy("displayOrder ASC, id ASC")
-    @Builder.Default
     private List<ProgrammeLink> links = new ArrayList<>();
 
 

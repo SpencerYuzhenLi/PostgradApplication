@@ -6,6 +6,8 @@ import './components/FormModal.css'
 import './components/Form.css'
 import { useEffect, useRef, useState } from 'react'
 import { apiFetch } from './utils/api'
+import { useApplicationHeartbeat } from './hooks/useApplicationHeartbeat'
+import { ApplicationDisconnectedDialog } from './components/ApplicationDisconnectedDialog'
 import { SettingsSelect } from './components/SettingsSelect'
 import type { LocationDisplayPreference } from './types/Preferences'
 import { useThemePreference } from './hooks/useThemePreference'
@@ -59,6 +61,8 @@ type RefereeModalState =
     | null
 
 function App() {
+    const disconnected =
+        useApplicationHeartbeat()
 
     useEffect(() => {
         document.title =
@@ -76,34 +80,17 @@ function App() {
     const [programmes, setProgrammes] = useState<Programme[]>([])
     const [referees, setReferees] = useState<RefereeDetails[]>([])
 
+    const [refreshVersion, setRefreshVersion] = useState(0)
+    const completedRefreshVersion = useRef(-1)
+    const refreshPending = useRef(true)
+    const initialLoadCompleted = useRef(false)
+
     type AppView = 'programmes' | 'referees'
 
     const [appView, setAppView] =
         useState<AppView>(
             'programmes'
         )
-
-    async function loadReferees() {
-        const response =
-            await apiFetch(
-                '/api/referees'
-            )
-
-        if (!response.ok) {
-            throw new Error(
-                `Could not load referees (${response.status}).`
-            )
-        }
-
-        const data: RefereeDetails[] =
-            await response.json()
-
-        setReferees(
-            data.sort((a, b) =>
-                a.name.localeCompare(b.name)
-            )
-        )
-    }
 
     const [programmeDraft, setProgrammeDraft] =
         useState<ProgrammeFormValues | null>(() => {
@@ -324,15 +311,60 @@ function App() {
         return () => clearTimeout(timeout)
     }, [loading])
 
+    const formOpen =
+        programmeModal !== null ||
+        refereeModal !== null
+
     useEffect(() => {
-        Promise.all([
-            apiFetch('/api/programmes'),
-            apiFetch('/api/referees'),
-        ])
-            .then(async ([
-                programmesResponse,
-                refereesResponse,
-            ]) => {
+        if (disconnected) {
+            refreshPending.current = true
+            return
+        }
+
+        if (
+            completedRefreshVersion.current !==
+            refreshVersion
+        ) {
+            refreshPending.current = true
+        }
+
+        if (
+            formOpen ||
+            !refreshPending.current
+        ) {
+            return
+        }
+
+        let disposed = false
+
+        let retryTimer: number | undefined
+
+        const controller =
+            new AbortController()
+
+        async function loadApplicationData() {
+            try {
+                const [
+                    programmesResponse,
+                    refereesResponse,
+                ] = await Promise.all([
+                    apiFetch(
+                        '/api/programmes',
+                        {
+                            signal: controller.signal,
+                            cache: 'no-store',
+                        }
+                    ),
+
+                    apiFetch(
+                        '/api/referees',
+                        {
+                            signal: controller.signal,
+                            cache: 'no-store',
+                        }
+                    ),
+                ])
+
                 if (!programmesResponse.ok) {
                     throw new Error(
                         `Could not load programmes (${programmesResponse.status}).`
@@ -345,79 +377,165 @@ function App() {
                     )
                 }
 
-                return Promise.all([
+                const [
+                    programmeData,
+                    refereeData,
+                ]: [
+                    Programme[],
+                    RefereeDetails[],
+                ] = await Promise.all([
                     programmesResponse.json(),
                     refereesResponse.json(),
                 ])
-            })
-            .then(([
-                programmeData,
-                refereeData,
-            ]) => {
+
+                if (disposed) {
+                    return
+                }
+
                 setProgrammes(programmeData)
-                setReferees(refereeData)
-            })
-            .catch(error => {
-                setError(
-                    error instanceof TypeError
-                        ? 'Could not connect to the server.'
-                        : error instanceof Error
-                            ? error.message
-                            : 'An unexpected error occurred.'
+
+                setReferees(
+                    refereeData.sort((a, b) =>
+                        a.name.localeCompare(b.name)
+                    )
                 )
-            })
-            .finally(() => {
-                setLoading(false)
-            })
-    }, [])
+
+                setSelectedProgrammeId(
+                    current =>
+                        programmeData.some(
+                            programme =>
+                                programme.id === current
+                        )
+                            ? current
+                            : null
+                )
+
+                setSelectedRefereeId(
+                    current =>
+                        refereeData.some(
+                            referee =>
+                                referee.id === current
+                        )
+                            ? current
+                            : null
+                )
+
+                initialLoadCompleted.current = true
+
+                completedRefreshVersion.current =
+                    refreshVersion
+
+                refreshPending.current = false
+
+                setError(null)
+            } catch (error) {
+                if (disposed) {
+                    return
+                }
+
+                refreshPending.current = true
+
+                if (!initialLoadCompleted.current) {
+                    setError(
+                        error instanceof TypeError
+                            ? 'Could not connect to the server.'
+                            : error instanceof Error
+                                ? error.message
+                                : 'An unexpected error occurred.'
+                    )
+                }
+
+                retryTimer = window.setTimeout(
+                    () => void loadApplicationData(),
+                    5_000
+                )
+            } finally {
+                if (!disposed) {
+                    setLoading(false)
+                }
+            }
+        }
+
+        void loadApplicationData()
+
+        return () => {
+            disposed = true
+
+            controller.abort()
+
+            window.clearTimeout(retryTimer)
+        }
+    }, [
+        disconnected,
+        formOpen,
+        refreshVersion,
+    ])
 
     if (loading) {
-        return showLoading ? (
-            <main className="startup-state">
-                <div className="startup-state-content">
-                    <h1>Postgraduate Applications</h1>
+        return (
+            <>
+                {showLoading && (
+                    <main className="startup-state">
+                        <div className="startup-state-content">
+                            <h1>
+                                Postgraduate Applications
+                            </h1>
 
-                    <div
-                        className="startup-loading"
-                        role="status"
-                    >
-                        <span className="startup-loading-track">
-                            <span className="startup-loading-indicator" />
-                        </span>
+                            <div
+                                className="startup-loading"
+                                role="status"
+                            >
+                                <span className="startup-loading-track">
+                                    <span className="startup-loading-indicator" />
+                                </span>
 
-                        <span>Loading programmes...</span>
-                    </div>
-                </div>
-            </main>
-        ) : null
+                                <span>
+                                    Loading programmes...
+                                </span>
+                            </div>
+                        </div>
+                    </main>
+                )}
+
+                {disconnected && (
+                    <ApplicationDisconnectedDialog />
+                )}
+            </>
+        )
     }
 
     if (error) {
         return (
-            <main className="startup-state">
-                <div className="startup-state-content">
-                    <h1>Postgraduate Applications</h1>
+            <>
+                <main className="startup-state">
+                    <div className="startup-state-content">
+                        <h1>Postgraduate Applications</h1>
 
-                    <section
-                        className="startup-error"
-                        role="alert"
-                    >
-                        <h2>Could not load programmes</h2>
-
-                        <p>{error}</p>
-
-                        <button
-                            type="button"
-                            className="neutral-action"
-                            onClick={() =>
-                                window.location.reload()
-                            }
+                        <section
+                            className="startup-error"
+                            role="alert"
                         >
-                            Try again
-                        </button>
-                    </section>
-                </div>
-            </main>
+                            <h2>Could not load programmes</h2>
+
+                            <p>{error}</p>
+
+                            <button
+                                type="button"
+                                className="neutral-action"
+                                onClick={() =>
+                                    window.location.reload()
+                                }
+                            >
+                                Try again
+                            </button>
+                        </section>
+                    </div>
+                </main>
+
+                {disconnected && (
+                                    <ApplicationDisconnectedDialog />
+                                )}
+            </>
         )
     }
 
@@ -684,7 +802,7 @@ function App() {
 
                         setProgrammeDraft(null)
 
-                        void loadReferees()
+                        setRefreshVersion(current => current + 1)
                     }}
                     onUpdated={updatedProgramme => {
                         setProgrammes(current =>
@@ -696,7 +814,7 @@ function App() {
                             )
                         )
 
-                        void loadReferees()
+                        setRefreshVersion(current => current + 1)
                     }}
                     onDeleted={programmeId => {
                         setProgrammes(current =>
@@ -707,7 +825,7 @@ function App() {
                             )
                         )
 
-                        void loadReferees()
+                        setRefreshVersion(current => current + 1)
                     }}
                     onSaveDraft={values => {
                         setProgrammeDraft(values)
@@ -745,6 +863,8 @@ function App() {
                                     )
                                 )
                         )
+
+                        setRefreshVersion(current => current + 1)
                     }}
                     onUpdated={updatedReferee => {
                         setReferees(current =>
@@ -782,6 +902,8 @@ function App() {
                                     ),
                             }))
                         )
+
+                        setRefreshVersion(current => current + 1)
                     }}
                     onDeleted={refereeId => {
                         setReferees(current =>
@@ -809,8 +931,14 @@ function App() {
                                     ? null
                                     : current
                         )
+
+                        setRefreshVersion(current => current + 1)
                     }}
                 />
+            )}
+
+            {disconnected && (
+                <ApplicationDisconnectedDialog />
             )}
 
         </>

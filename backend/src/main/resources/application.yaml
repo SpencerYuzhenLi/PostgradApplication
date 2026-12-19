@@ -1,8 +1,19 @@
 server:
   address: 127.0.0.1
   port: 8080
+  shutdown: graceful
+
+app:
+  lifecycle:
+    enabled: false
+    shutdown-token: ""
+    inactivity-timeout: 120s
+    check-interval: 5000
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
   datasource:
     url: jdbc:postgresql://${PGHOST}:${PGPORT}/${PGDATABASE}
     username: ${PGUSER}
