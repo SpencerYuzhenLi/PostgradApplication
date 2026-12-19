@@ -2,7 +2,6 @@ package com.yuzhenli.postgradapplication.mappers;
 
 import com.yuzhenli.postgradapplication.dtos.ProgrammeDto;
 import com.yuzhenli.postgradapplication.dtos.ProgrammeRefereeDto;
-import com.yuzhenli.postgradapplication.dtos.RefereeDto;
 import com.yuzhenli.postgradapplication.entities.Programme;
 import com.yuzhenli.postgradapplication.entities.ProgrammeReferee;
 import org.mapstruct.Mapper;
@@ -32,14 +31,6 @@ public interface ProgrammeMapper {
 
     List<ProgrammeDto> toProgrammeDtoList(
             List<Programme> programmes
-    );
-
-    @Mapping(
-            target = ".",
-            source = "referee"
-    )
-    RefereeDto toRefereeDto(
-            ProgrammeReferee programmeReferee
     );
 
     @Mapping(

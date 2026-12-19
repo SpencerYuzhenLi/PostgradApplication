@@ -1,27 +1,27 @@
 import './App.css'
-import './shared/components/StartupState.css'
-import './shared/components/HeaderActions.css'
-import './shared/components/Settings.css'
-import './shared/components/FormModal.css'
-import './shared/components/Form.css'
+import './components/StartupState.css'
+import './components/HeaderActions.css'
+import './components/Settings.css'
+import './components/FormModal.css'
+import './components/Form.css'
 import { useEffect, useRef, useState } from 'react'
-import { managerFetch } from './manager/utils/managerApi'
-import { SettingsSelect } from './shared/components/SettingsSelect'
-import type { LocationDisplayPreference } from './shared/types/Preferences'
-import { useThemePreference } from './shared/hooks/useThemePreference'
-import { themeOptions } from './shared/configs/preferences'
-import type { Programme } from './shared/types/Programme'
-import type { ManagedReferee } from './manager/types/ManagedReferee'
-import type { ProgrammeFormValues } from './manager/components/ProgrammeForm'
-import { ProgrammeTable } from './manager/components/ProgrammeTable'
-import { RefereeTable } from './manager/components/RefereeTable'
-import { ProgrammeDetailsPanel } from './manager/components/ProgrammeDetailsPanel'
-import { RefereeDetailsPanel } from './manager/components/RefereeDetailsPanel'
-import { ProgrammeFormModal } from './manager/components/ProgrammeFormModal'
-import { RefereeFormModal } from './manager/components/RefereeFormModal'
-import { PlusIcon } from './shared/icons/PlusIcon'
-import { PencilIcon } from './shared/icons/PencilIcon'
-import { SettingsIcon } from './shared/icons/SettingsIcon'
+import { apiFetch } from './utils/api'
+import { SettingsSelect } from './components/SettingsSelect'
+import type { LocationDisplayPreference } from './types/Preferences'
+import { useThemePreference } from './hooks/useThemePreference'
+import { themeOptions } from './configs/preferences'
+import type { Programme } from './types/Programme'
+import type { RefereeDetails } from './types/RefereeDetails'
+import type { ProgrammeFormValues } from './types/ProgrammeFormValues'
+import { ProgrammeTable } from './components/ProgrammeTable'
+import { RefereeTable } from './components/RefereeTable'
+import { ProgrammeDetailsPanel } from './components/ProgrammeDetailsPanel'
+import { RefereeDetailsPanel } from './components/RefereeDetailsPanel'
+import { ProgrammeFormModal } from './components/ProgrammeFormModal'
+import { RefereeFormModal } from './components/RefereeFormModal'
+import { PlusIcon } from './icons/PlusIcon'
+import { PencilIcon } from './icons/PencilIcon'
+import { SettingsIcon } from './icons/SettingsIcon'
 
 
 
@@ -74,18 +74,18 @@ function App() {
     const [error, setError] = useState<string | null>(null)
 
     const [programmes, setProgrammes] = useState<Programme[]>([])
-    const [referees, setReferees] = useState<ManagedReferee[]>([])
+    const [referees, setReferees] = useState<RefereeDetails[]>([])
 
-    type ManagerView = 'programmes' | 'referees'
+    type AppView = 'programmes' | 'referees'
 
-    const [managerView, setManagerView] =
-        useState<ManagerView>(
+    const [appView, setAppView] =
+        useState<AppView>(
             'programmes'
         )
 
     async function loadReferees() {
         const response =
-            await managerFetch(
+            await apiFetch(
                 '/api/referees'
             )
 
@@ -95,7 +95,7 @@ function App() {
             )
         }
 
-        const data: ManagedReferee[] =
+        const data: RefereeDetails[] =
             await response.json()
 
         setReferees(
@@ -326,8 +326,8 @@ function App() {
 
     useEffect(() => {
         Promise.all([
-            managerFetch('/api/programmes'),
-            managerFetch('/api/referees'),
+            apiFetch('/api/programmes'),
+            apiFetch('/api/referees'),
         ])
             .then(async ([
                 programmesResponse,
@@ -438,10 +438,6 @@ function App() {
                             <h1>
                                 Postgraduate Applications
                             </h1>
-
-                            <span className="page-context">
-                                MANAGER
-                            </span>
                         </div>
 
                         <div className="page-actions">
@@ -498,25 +494,25 @@ function App() {
                     </header>
 
                     <nav
-                        className="manager-navigation"
-                        aria-label="Manager views"
+                        className="app-navigation"
+                        aria-label="Application views"
                     >
-                        <div className="manager-navigation-tabs">
+                        <div className="app-navigation-tabs">
                             <button
                                 type="button"
                                 className={
-                                    managerView === 'programmes'
-                                        ? 'manager-navigation-tab active'
-                                        : 'manager-navigation-tab'
+                                    appView === 'programmes'
+                                        ? 'app-navigation-tab active'
+                                        : 'app-navigation-tab'
                                 }
                                 aria-current={
-                                    managerView === 'programmes'
+                                    appView === 'programmes'
                                         ? 'page'
                                         : undefined
                                 }
                                 onClick={() => {
                                     setSelectedRefereeId(null)
-                                    setManagerView('programmes')
+                                    setAppView('programmes')
                                 }}
                             >
                                 Programmes
@@ -525,26 +521,26 @@ function App() {
                             <button
                                 type="button"
                                 className={
-                                    managerView === 'referees'
-                                        ? 'manager-navigation-tab active'
-                                        : 'manager-navigation-tab'
+                                    appView === 'referees'
+                                        ? 'app-navigation-tab active'
+                                        : 'app-navigation-tab'
                                 }
                                 aria-current={
-                                    managerView === 'referees'
+                                    appView === 'referees'
                                         ? 'page'
                                         : undefined
                                 }
                                 onClick={() => {
                                     setSelectedProgrammeId(null)
-                                    setManagerView('referees')
+                                    setAppView('referees')
                                 }}
                             >
                                 Referees
                             </button>
                         </div>
 
-                        <div className="manager-view-actions">
-                            {managerView === 'programmes' ? (
+                        <div className="app-view-actions">
+                            {appView === 'programmes' ? (
                                 <button
                                     type="button"
                                     className="page-action-button"
@@ -591,7 +587,7 @@ function App() {
                         </div>
                     </nav>
 
-                    {managerView === 'programmes' ? (
+                    {appView === 'programmes' ? (
                         <ProgrammeTable
                             programmes={programmes}
                             abbreviateLocations={

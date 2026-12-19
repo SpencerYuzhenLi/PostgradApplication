@@ -1,6 +1,6 @@
 package com.yuzhenli.postgradapplication.controllers;
 
-import com.yuzhenli.postgradapplication.dtos.ManagedRefereeDto;
+import com.yuzhenli.postgradapplication.dtos.RefereeDetailsDto;
 import com.yuzhenli.postgradapplication.dtos.RefereeWriteDto;
 import com.yuzhenli.postgradapplication.services.RefereeService;
 import lombok.RequiredArgsConstructor;
@@ -17,13 +17,13 @@ public class RefereeController {
     private final RefereeService refereeService;
 
     @GetMapping
-    public List<ManagedRefereeDto> getAll() {
+    public List<RefereeDetailsDto> getAll() {
         return refereeService.getAllReferees();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ManagedRefereeDto createReferee(
+    public RefereeDetailsDto createReferee(
             @RequestBody RefereeWriteDto request
     ) {
         return refereeService
@@ -31,7 +31,7 @@ public class RefereeController {
     }
 
     @PutMapping("/{id}")
-    public ManagedRefereeDto updateReferee(
+    public RefereeDetailsDto updateReferee(
             @PathVariable Integer id,
             @RequestBody RefereeWriteDto request
     ) {

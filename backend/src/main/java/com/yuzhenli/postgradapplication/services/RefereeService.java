@@ -1,6 +1,6 @@
 package com.yuzhenli.postgradapplication.services;
 
-import com.yuzhenli.postgradapplication.dtos.ManagedRefereeDto;
+import com.yuzhenli.postgradapplication.dtos.RefereeDetailsDto;
 import com.yuzhenli.postgradapplication.dtos.RefereeWriteDto;
 import com.yuzhenli.postgradapplication.entities.Referee;
 import com.yuzhenli.postgradapplication.mappers.RefereeMapper;
@@ -21,7 +21,7 @@ public class RefereeService {
     private final RefereeRepository refereeRepository;
     private final RefereeMapper refereeMapper;
 
-    public List<ManagedRefereeDto> getAllReferees() {
+    public List<RefereeDetailsDto> getAllReferees() {
         return refereeRepository
                 .findAll()
                 .stream()
@@ -33,13 +33,13 @@ public class RefereeService {
                 )
                 .map(
                         refereeMapper
-                                ::toManagedRefereeDto
+                                ::toRefereeDetailsDto
                 )
                 .toList();
     }
 
     @Transactional
-    public ManagedRefereeDto createReferee(
+    public RefereeDetailsDto createReferee(
             RefereeWriteDto request
     ) {
         String name =
@@ -73,11 +73,11 @@ public class RefereeService {
                 refereeRepository.save(referee);
 
         return refereeMapper
-                .toManagedRefereeDto(saved);
+                .toRefereeDetailsDto(saved);
     }
 
     @Transactional
-    public ManagedRefereeDto updateReferee(
+    public RefereeDetailsDto updateReferee(
             Integer id,
             RefereeWriteDto request
     ) {
@@ -120,7 +120,7 @@ public class RefereeService {
         referee.setEmail(email);
 
         return refereeMapper
-                .toManagedRefereeDto(referee);
+                .toRefereeDetailsDto(referee);
     }
 
     @Transactional

@@ -122,10 +122,12 @@ textarea {
     font: inherit;
 }
 
-input[type='text'],
-input[type='search'],
-select,
-textarea {
+:where(
+    input[type='text'],
+    input[type='search'],
+    select,
+    textarea
+) {
     color: var(--text);
     background: var(--code-bg);
 

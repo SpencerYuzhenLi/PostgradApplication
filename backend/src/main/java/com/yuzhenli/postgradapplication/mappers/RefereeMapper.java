@@ -1,7 +1,6 @@
 package com.yuzhenli.postgradapplication.mappers;
 
-import com.yuzhenli.postgradapplication.dtos.ManagedRefereeDto;
-import com.yuzhenli.postgradapplication.dtos.RefereeDto;
+import com.yuzhenli.postgradapplication.dtos.RefereeDetailsDto;
 import com.yuzhenli.postgradapplication.dtos.RefereeProgrammeAssignmentDto;
 import com.yuzhenli.postgradapplication.entities.Programme;
 import com.yuzhenli.postgradapplication.entities.ProgrammeReferee;
@@ -18,15 +17,11 @@ import java.time.LocalDate;
 )
 public interface RefereeMapper {
 
-    RefereeDto toRefereeDto(
-            Referee referee
-    );
-
     @Mapping(
             target = "programmes",
             source = "programmeReferees"
     )
-    ManagedRefereeDto toManagedRefereeDto(
+    RefereeDetailsDto toRefereeDetailsDto(
             Referee referee
     );
 

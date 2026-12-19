@@ -1,11 +1,14 @@
 ### Maven ###
 target/
-!**/src/main/**/target/
-!**/src/test/**/target/
 
 ### Node / Vite ###
 node_modules/
 dist/
+dist-ssr/
+
+### Logs ###
+logs/
+*.log
 
 ### IntelliJ IDEA ###
 .idea/
@@ -28,19 +31,20 @@ nbbuild/
 nbdist/
 .nb-gradle/
 build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
 ### VS Code ###
 .vscode/
 
-### OS ###
+### Operating system ###
 .DS_Store
+Thumbs.db
+Desktop.ini
 
-### PostgreSQL ###
+### PostgreSQL backups ###
 *.dump
+*.backup
 
 ### Environment files ###
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
