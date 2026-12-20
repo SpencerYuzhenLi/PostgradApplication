@@ -1,5 +1,6 @@
 package com.yuzhenli.postgradapplication.entities;
 
+import com.yuzhenli.postgradapplication.enums.Tier;
 import com.yuzhenli.postgradapplication.enums.Status;
 import com.yuzhenli.postgradapplication.enums.Country;
 import com.yuzhenli.postgradapplication.enums.Degree;
@@ -35,6 +36,10 @@ public class Programme {
 
     @Column(name = "programme_name")
     private String programmeName;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tier")
+    private Tier tier;
 
 
     @Enumerated(EnumType.STRING)

@@ -1,10 +1,19 @@
 import type {
+    Tier,
     Region,
     Country,
     Degree,
     Status,
 } from '../types/Programme'
 
+
+export const tierNames: Record<Tier, string> = {
+    S: 'S',
+    A: 'A',
+    B: 'B',
+    C: 'C',
+    D: 'D',
+}
 
 export const regionNames: Record<Region, string> = {
     NORTH_AMERICA: 'North America',

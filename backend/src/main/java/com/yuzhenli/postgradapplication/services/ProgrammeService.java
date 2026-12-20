@@ -149,6 +149,8 @@ public class ProgrammeService {
                 nullIfBlank(request.programmeName())
         );
 
+        programme.setTier(request.tier());
+
         programme.setRegion(request.region());
         programme.setCountry(request.country());
 

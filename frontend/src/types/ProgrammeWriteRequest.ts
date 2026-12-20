@@ -1,4 +1,4 @@
-import type { Region, Country, Degree, Status } from '../types/Programme'
+import type { Tier, Region, Country, Degree, Status } from '../types/Programme'
 import type { ProgrammeFormValues } from './ProgrammeFormValues'
 
 export interface ProgrammeWriteRequest {
@@ -6,6 +6,8 @@ export interface ProgrammeWriteRequest {
 
     institutionName: string | null
     programmeName: string | null
+
+    tier: Tier | null
 
     region: Region | null
     country: Country | null
@@ -89,6 +91,9 @@ export function toProgrammeWriteRequest(
 
         programmeName:
             nullableString(values.programmeName),
+
+        tier:
+            values.tier ?? null,
 
         region:
             values.region,

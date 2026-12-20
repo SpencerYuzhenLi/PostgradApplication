@@ -1,6 +1,14 @@
 import type { ProgrammeReferee } from './ProgrammeReferee'
 import type { ProgrammeLink } from './ProgrammeLink'
 
+
+export type Tier =
+    | 'S'
+    | 'A'
+    | 'B'
+    | 'C'
+    | 'D'
+
 export type Region =
     | 'NORTH_AMERICA'
     | 'EUROPE'
@@ -33,6 +41,8 @@ export interface Programme {
 
     institutionName: string | null
     programmeName: string | null
+
+    tier: Tier | null
 
     region: Region | null
     country: Country | null

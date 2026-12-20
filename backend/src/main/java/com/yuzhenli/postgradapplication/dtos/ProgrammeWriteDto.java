@@ -1,5 +1,6 @@
 package com.yuzhenli.postgradapplication.dtos;
 
+import com.yuzhenli.postgradapplication.enums.Tier;
 import com.yuzhenli.postgradapplication.enums.Country;
 import com.yuzhenli.postgradapplication.enums.Degree;
 import com.yuzhenli.postgradapplication.enums.Region;
@@ -7,7 +8,6 @@ import com.yuzhenli.postgradapplication.enums.Status;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -19,6 +19,8 @@ public record ProgrammeWriteDto(
 
         String institutionName,
         String programmeName,
+
+        Tier tier,
 
         Region region,
         Country country,

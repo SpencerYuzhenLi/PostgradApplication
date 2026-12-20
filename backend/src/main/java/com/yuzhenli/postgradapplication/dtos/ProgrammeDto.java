@@ -1,5 +1,6 @@
 package com.yuzhenli.postgradapplication.dtos;
 
+import com.yuzhenli.postgradapplication.enums.Tier;
 import com.yuzhenli.postgradapplication.enums.Status;
 import com.yuzhenli.postgradapplication.enums.Country;
 import com.yuzhenli.postgradapplication.enums.Degree;
@@ -14,6 +15,8 @@ public record ProgrammeDto(
 
         String institutionName,
         String programmeName,
+
+        Tier tier,
 
         Region region,
         Country country,

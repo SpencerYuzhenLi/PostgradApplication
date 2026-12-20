@@ -2,6 +2,13 @@ import './ProgrammeDetailsPanel.css'
 import type { Programme } from '../types/Programme'
 import { DetailRow } from '../components/DetailRow'
 import { useScrollable } from '../hooks/useScrollable'
+import {
+    tierNames,
+    statusNames,
+    regionNames,
+    countryNames,
+    degreeNames,
+} from '../utils/displayNames'
 import { ArchiveIcon } from '../icons/ArchiveIcon'
 import { ActiveIcon } from '../icons/ActiveIcon'
 import { ExternalLinkIcon } from '../icons/ExternalLinkIcon'
@@ -32,11 +39,30 @@ export function ProgrammeDetailsPanel({
         scrollable,
     } = useScrollable<HTMLElement>()
 
+    const hasProgrammeInformation = Boolean(
+        programme.region ||
+        programme.country ||
+        programme.degree ||
+        programme.programmeLength
+    )
+
+    const hasRankings =
+        programme.qsRanking !== null ||
+        programme.usNewsRanking !== null ||
+        programme.theRanking !== null ||
+        programme.arwuRanking !== null
+
     const hasRequirements = Boolean(
         programme.ieltsSubmission ||
         programme.greMathRequirement ||
         programme.institutionEtsCode ||
         programme.departmentalEtsCode
+    )
+
+    const hasApplication = Boolean(
+        programme.applicationOpens ||
+        programme.applicationDeadline ||
+        programme.applicationPortalUrl
     )
 
     const hasReferences = Boolean(
@@ -54,12 +80,6 @@ export function ProgrammeDetailsPanel({
         programme.fundingGuaranteed !== null
     )
 
-    const hasApplication = Boolean(
-        programme.applicationOpens ||
-        programme.applicationDeadline ||
-        programme.applicationPortalUrl
-    )
-
     const links = programme.links
     const hasLinks = links.length > 0
 
@@ -71,7 +91,7 @@ export function ProgrammeDetailsPanel({
 
 
     return (
-       <aside
+        <aside
            ref={panelRef}
            className={[
                'programme-details-panel',
@@ -79,7 +99,7 @@ export function ProgrammeDetailsPanel({
            ]
                .filter(Boolean)
                .join(' ')}
-       >
+        >
             <div className="details-header">
                 <span className="details-label">
                     Details
@@ -113,36 +133,180 @@ export function ProgrammeDetailsPanel({
                     {programme.programmeName}
                 </div>
 
-                {programme.programmeLength && (
-                    <div className="details-programme-length">
-                        {programme.programmeLength}
+                <div className="details-tracking-row">
+                    <div className="details-preference-status">
+                        {programme.tier !== null && (
+                            <span className="details-tier">
+                                Tier {tierNames[programme.tier]}
+                            </span>
+                        )}
+
+                        {programme.tier !== null &&
+                            programme.status !== null && (
+                                <span
+                                    className="details-tracking-separator"
+                                    aria-hidden="true"
+                                >
+                                    ·
+                                </span>
+                            )}
+
+                        {programme.status !== null && (
+                            <span className="details-status">
+                                {statusNames[programme.status]}
+                            </span>
+                        )}
                     </div>
-                )}
 
-                <div
-                    className={
-                        programme.archived
-                            ? 'details-archive-state archived'
-                            : 'details-archive-state active'
-                    }
-                >
-                    {programme.archived ? (
-                        <ArchiveIcon
-                            className="details-archive-icon"
-                        />
-                    ) : (
-                        <ActiveIcon
-                            className="details-archive-icon"
-                        />
-                    )}
+                    <div
+                        className={
+                            programme.archived
+                                ? 'details-archive-state archived'
+                                : 'details-archive-state active'
+                        }
+                    >
+                        {programme.archived ? (
+                            <ArchiveIcon
+                                className="details-archive-icon"
+                            />
+                        ) : (
+                            <ActiveIcon
+                                className="details-archive-icon"
+                            />
+                        )}
 
-                    <span>
-                        {programme.archived
-                            ? 'Archived'
-                            : 'Active'}
-                    </span>
+                        <span>
+                            {programme.archived
+                                ? 'Archived'
+                                : 'Active'}
+                        </span>
+                    </div>
                 </div>
             </div>
+
+            {hasProgrammeInformation && (
+                <section className="details-section">
+                    <div className="details-divider" />
+
+                    <h2>Programme Information</h2>
+
+                    <div className="programme-detail-rows">
+                        <DetailRow
+                            label="Region"
+                            value={
+                                programme.region !== null
+                                    ? regionNames[programme.region]
+                                    : null
+                            }
+                        />
+
+                        <DetailRow
+                            label="Country"
+                            value={
+                                programme.country !== null
+                                    ? countryNames[programme.country]
+                                    : null
+                            }
+                        />
+
+                        <DetailRow
+                            label="Degree"
+                            value={
+                                programme.degree !== null
+                                    ? degreeNames[programme.degree]
+                                    : null
+                            }
+                        />
+
+                        <DetailRow
+                            label="Length"
+                            value={programme.programmeLength}
+                        />
+                    </div>
+                </section>
+            )}
+
+            {hasRankings && (
+                <section className="details-section">
+                    <div className="details-divider" />
+
+                    <h2>Rankings</h2>
+
+                    <table
+                        className="details-rankings-table"
+                        aria-label="Programme rankings"
+                    >
+                        <thead>
+                            <tr>
+                                <th scope="col">QS</th>
+                                <th scope="col">US News</th>
+                                <th scope="col">THE</th>
+                                <th scope="col">ARWU</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                {[
+                                    programme.qsRanking,
+                                    programme.usNewsRanking,
+                                    programme.theRanking,
+                                    programme.arwuRanking,
+                                ].map((ranking, index) => (
+                                    <td
+                                        key={index}
+                                        className={
+                                            ranking === null
+                                                ? 'unspecified'
+                                                : undefined
+                                        }
+                                    >
+                                        {ranking ?? '—'}
+                                    </td>
+                                ))}
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            )}
+
+            {hasApplication && (
+                <section className="details-section">
+                    <div className="details-divider" />
+
+                    <h2>Application</h2>
+
+                    <div className="details-section-content">
+                        <DetailRow
+                            label="Opens"
+                            value={programme.applicationOpens}
+                        />
+
+                        <DetailRow
+                            label="Deadline"
+                            value={programme.applicationDeadline}
+                        />
+
+                        {programme.applicationPortalUrl && (
+                            <div className="details-links">
+                                <a
+                                    href={programme.applicationPortalUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    <span>Application portal</span>
+                                    <span
+                                        className="details-link-icon-area"
+                                        aria-hidden="true"
+                                    >
+                                        <ExternalLinkIcon className="details-link-icon" />
+                                    </span>
+                                </a>
+                            </div>
+                        )}
+                    </div>
+                </section>
+            )}
 
             {hasRequirements && (
                 <section className="details-section">
@@ -273,44 +437,6 @@ export function ProgrammeDetailsPanel({
                             label="Funding guaranteed"
                             value={formatBoolean(programme.fundingGuaranteed)}
                         />
-                    </div>
-                </section>
-            )}
-
-            {hasApplication && (
-                <section className="details-section">
-                    <div className="details-divider" />
-
-                    <h2>Application</h2>
-
-                    <div className="details-section-content">
-                        <DetailRow
-                            label="Opens"
-                            value={programme.applicationOpens}
-                        />
-
-                        <DetailRow
-                            label="Deadline"
-                            value={programme.applicationDeadline}
-                        />
-
-                        {programme.applicationPortalUrl && (
-                            <div className="details-links">
-                                <a
-                                    href={programme.applicationPortalUrl}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
-                                    <span>Application portal</span>
-                                    <span
-                                        className="details-link-icon-area"
-                                        aria-hidden="true"
-                                    >
-                                        <ExternalLinkIcon className="details-link-icon" />
-                                    </span>
-                                </a>
-                            </div>
-                        )}
                     </div>
                 </section>
             )}

@@ -1,4 +1,5 @@
 import {
+    tierNames,
     regionNames,
     regionAbbreviations,
     countryNames,
@@ -15,6 +16,11 @@ interface FilterControl {
 }
 
 export const filterControls: FilterControl[] = [
+    {
+        label: 'Tier',
+        columnId: 'tier',
+        options: tierNames,
+    },
     {
         label: 'Region',
         columnId: 'region',
@@ -40,6 +46,11 @@ export const filterControls: FilterControl[] = [
 ]
 
 export const viewControls = [
+    {
+        label: 'Tier',
+        columnIds: ['tier'],
+        defaultVisible: true,
+    },
     {
         label: 'Location',
         columnIds: ['region', 'country'],

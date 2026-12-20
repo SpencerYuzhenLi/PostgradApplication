@@ -1,6 +1,6 @@
 # Postgraduate Applications
 
-A local application for managing postgraduate applications, programme information, deadlines, referees and reference submission statuses.
+A local application for managing postgraduate applications, programme preferences, programme information, deadlines, referees and reference submission statuses.
 
 The application supports both standalone everyday use through a Windows desktop launcher and a separate development workflow.
 
@@ -43,6 +43,28 @@ PostgradApplication/
 
 ## Programme management
 
+### Programme preference tiers
+
+Each programme may be assigned a personal preference tier.
+
+| Tier | Intended preference |
+|---|---|
+| S | Exceptional |
+| A | Highly preferred |
+| B | Preferred |
+| C | Alternative |
+| D | Low preference |
+
+Tier may also be left unspecified.
+
+Preference tiers are independent of institutional rankings, application status and archive state. Archiving or unarchiving a programme preserves its assigned tier.
+
+Tier can be assigned, changed or cleared through the ordinary Add Programme and Edit Programme forms.
+
+The programme table supports sorting and multi-select filtering by tier. Ascending tier sorting follows the order S, A, B, C, D, with unspecified tiers appearing last in both sorting directions.
+
+The Tier column is visible by default and can be hidden through the View menu.
+
 ### Application statuses
 
 The following application statuses are supported:
@@ -56,6 +78,24 @@ The following application statuses are supported:
 - Rejected
 
 Application status may also be left unspecified.
+
+### Programme table ordering
+
+The natural ordering of programmes is alphabetical by programme short name.
+
+When no explicit sorting rule is active, programmes appear in their natural alphabetical order and all column headers display neutral sorting indicators.
+
+Explicit column sorting overrides the natural ordering. Clearing sorting restores alphabetical order.
+
+Tier sorting follows the defined preference hierarchy rather than alphabetical order.
+
+Status sorting follows the application workflow:
+
+Considering → Preparing → Submitted → Shortlisted → Waitlisted → Accepted → Rejected.
+
+Unspecified tiers and statuses appear last in both ascending and descending sorting directions.
+
+Explicit sorting preferences are retained in local storage.
 
 ### Programme archiving
 
@@ -78,6 +118,35 @@ Active only is the default for a fresh browser session.
 Archive visibility operates independently of search, column filters, sorting and column visibility.
 
 The programme details panel displays whether the selected programme is active or archived.
+
+### Programme details panel
+
+The programme details panel provides a comprehensive overview of the selected programme, independently of the programme table's column visibility settings.
+
+The identity header displays the institution name, programme name, preference tier, application status and archive state.
+
+Unspecified tiers and application statuses are omitted. The separator between tier and status appears only when both are specified.
+
+The remaining information is organised into the following sections:
+
+1. Programme Information
+2. Rankings
+3. Application
+4. Requirements
+5. References
+6. Referees
+7. Finance
+8. More Information
+9. Notes
+10. Referee Notes
+
+Programme Information includes region, country, degree and programme length. Full location names are used regardless of the table's location display preference.
+
+Rankings are displayed in a compact four-column table covering QS, US News, THE and ARWU. All four columns remain visible whenever at least one ranking is specified. Unspecified rankings are represented by an em dash.
+
+Other unspecified detail values are generally omitted, and sections without relevant information are hidden.
+
+Assigned referees are displayed alphabetically by name.
 
 ### Referee tracking
 
@@ -411,7 +480,7 @@ Browser session restoration may also restore session storage.
 
 Development mode and standalone mode use different browser origins and therefore maintain independent preferences and session state.
 
-Programme information, archive states and reference assignments are stored in PostgreSQL rather than browser storage.
+Programme information, preference tiers, application statuses, archive states and reference assignments are stored in PostgreSQL rather than browser storage.
 
 ## Runtime files
 

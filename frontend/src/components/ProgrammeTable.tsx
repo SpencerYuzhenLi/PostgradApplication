@@ -17,6 +17,7 @@ import {
 import { ProgrammeMultiSelectFilter } from './ProgrammeMultiSelectFilter'
 import { ProgrammeViewMenu } from './ProgrammeViewMenu'
 import {
+    tierNames,
     regionNames,
     regionAbbreviations,
     countryNames,
@@ -53,6 +54,12 @@ const multiSelectFilter:
             cellValue as string
         )
     }
+
+const tierOrder =
+    Object.keys(tierNames)
+
+const statusOrder =
+    Object.keys(statusNames)
 
 const columns:
     ColumnDef<
@@ -111,6 +118,44 @@ const columns:
                         </button>
                     )
                 }
+            },
+        ],
+    },
+
+    {
+        id: 'programmePreference',
+        header: 'Preference',
+        columns: [
+            {
+                id: 'tier',
+                accessorFn: programme =>
+                    programme.tier ?? undefined,
+                header: 'Tier',
+                filterFn: multiSelectFilter,
+                sortUndefined: 'last',
+                sortDescFirst: false,
+
+                sortFn: (rowA, rowB, columnId) => {
+                    const tierA =
+                        rowA.getValue<string>(columnId)
+
+                    const tierB =
+                        rowB.getValue<string>(columnId)
+
+                    return (
+                        tierOrder.indexOf(tierA) -
+                        tierOrder.indexOf(tierB)
+                    )
+                },
+
+                cell: info => {
+                    const tier =
+                        info.getValue() as Programme['tier']
+
+                    return tier == null
+                        ? ''
+                        : tierNames[tier]
+                },
             },
         ],
     },
@@ -241,12 +286,26 @@ const columns:
                 header: 'Status',
                 filterFn: multiSelectFilter,
                 sortUndefined: 'last',
+                sortDescFirst: false,
+
+                sortFn: (rowA, rowB, columnId) => {
+                    const statusA =
+                        rowA.getValue<string>(columnId)
+
+                    const statusB =
+                        rowB.getValue<string>(columnId)
+
+                    return (
+                        statusOrder.indexOf(statusA) -
+                        statusOrder.indexOf(statusB)
+                    )
+                },
 
                 cell: info => {
                     const status =
                         info.getValue() as Programme['status']
 
-                    return status === null
+                    return status == null
                         ? ''
                         : statusNames[status]
                 },
@@ -293,12 +352,7 @@ interface StoredProgrammeTablePreferences {
     columnVisibility: ProgrammeColumnVisibility
 }
 
-const DEFAULT_PROGRAMME_SORTING: SortingState = [
-    {
-        id: 'programmeShortName',
-        desc: false,
-    },
-]
+const DEFAULT_PROGRAMME_SORTING: SortingState = []
 
 const PROGRAMME_TABLE_STATE_KEY =
     'programmeTableState'
@@ -425,10 +479,10 @@ export function ProgrammeTable({
         )
 
     const [columnVisibility, setColumnVisibility] =
-        useState<ProgrammeColumnVisibility>(
-            storedTablePreferences?.columnVisibility ??
-            initialColumnVisibility
-        )
+        useState<ProgrammeColumnVisibility>(() => ({
+            ...initialColumnVisibility,
+            ...storedTablePreferences?.columnVisibility,
+        }))
 
     useEffect(() => {
         const state: StoredProgrammeTableState = {
@@ -489,14 +543,25 @@ export function ProgrammeTable({
             }
         }, [])
 
+    const orderedProgrammes = useMemo(
+        () =>
+            [...programmes].sort(
+                (a, b) =>
+                    a.programmeShortName.localeCompare(
+                        b.programmeShortName
+                    )
+            ),
+        [programmes]
+    )
+
     const searchedProgrammes = useMemo(() => {
         const query = search.trim().toLowerCase()
 
         if (query === '') {
-            return programmes
+            return orderedProgrammes
         }
 
-        return programmes.filter(programme =>
+        return orderedProgrammes.filter(programme =>
             programme.programmeShortName
                 .toLowerCase()
                 .includes(query) ||
@@ -509,7 +574,7 @@ export function ProgrammeTable({
                 ?.toLowerCase()
                 .includes(query)
         )
-    }, [programmes, search])
+    }, [orderedProgrammes, search])
 
     const {
         tableAreaRef,

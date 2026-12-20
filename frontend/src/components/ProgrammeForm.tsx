@@ -11,6 +11,7 @@ import type {
     ProgrammeRefereeStatus,
 } from '../types/ProgrammeFormValues'
 import {
+    tierNames,
     degreeNames,
     regionNames,
     countryNames,
@@ -323,6 +324,15 @@ export function ProgrammeForm({
                     value={values.programmeName}
                     onChange={value =>
                         updateField('programmeName', value)
+                    }
+                />
+
+                <FormSelect
+                    label="Tier"
+                    value={values.tier}
+                    options={tierNames}
+                    onChange={value =>
+                        updateField('tier', value)
                     }
                 />
 

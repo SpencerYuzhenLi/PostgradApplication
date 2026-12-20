@@ -1,4 +1,5 @@
 import type {
+    Tier,
     Degree,
     Region,
     Country,
@@ -38,6 +39,7 @@ export interface ProgrammeFormValues {
     programmeShortName: string
     institutionName: string
     programmeName: string
+    tier: Tier | null
     programmeLength: string
     degree: Degree | null
 
@@ -89,6 +91,9 @@ export function getProgrammeFormValues(
 
         programmeName:
             programme?.programmeName ?? '',
+
+        tier:
+            programme?.tier ?? null,
 
         programmeLength:
             programme?.programmeLength ?? '',
