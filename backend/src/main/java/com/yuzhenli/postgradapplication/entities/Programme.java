@@ -68,6 +68,9 @@ public class Programme {
     @Column(name = "status")
     private Status status;
 
+    @Column(name = "archived", nullable = false)
+    private boolean archived;
+
 
     @Column(name = "application_opens")
     private LocalDate applicationOpens;

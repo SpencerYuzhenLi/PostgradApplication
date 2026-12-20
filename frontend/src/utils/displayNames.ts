@@ -46,6 +46,7 @@ export const statusNames: Record<Status, string> = {
     PREPARING: 'Preparing',
     SUBMITTED: 'Submitted',
     SHORTLISTED: 'Shortlisted',
+    WAITLISTED: 'Waitlisted',
     ACCEPTED: 'Accepted',
     REJECTED: 'Rejected',
 }

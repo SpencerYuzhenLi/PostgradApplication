@@ -6,6 +6,7 @@ public record RefereeProgrammeAssignmentDto(
         Integer programmeId,
         String programmeShortName,
         LocalDate deadline,
-        boolean submitted
+        boolean submitted,
+        boolean archived
 ) {
 }

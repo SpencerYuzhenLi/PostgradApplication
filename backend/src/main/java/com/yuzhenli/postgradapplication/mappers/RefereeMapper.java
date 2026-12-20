@@ -42,6 +42,10 @@ public interface RefereeMapper {
             target = "submitted",
             source = "submitted"
     )
+    @Mapping(
+            target = "archived",
+            source = "programme.archived"
+    )
     RefereeProgrammeAssignmentDto
     toProgrammeAssignmentDto(
             ProgrammeReferee programmeReferee

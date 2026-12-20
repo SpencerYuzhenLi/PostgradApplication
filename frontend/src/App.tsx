@@ -4,7 +4,7 @@ import './components/HeaderActions.css'
 import './components/Settings.css'
 import './components/FormModal.css'
 import './components/Form.css'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { apiFetch } from './utils/api'
 import { useApplicationHeartbeat } from './hooks/useApplicationHeartbeat'
 import { ApplicationDisconnectedDialog } from './components/ApplicationDisconnectedDialog'
@@ -13,6 +13,7 @@ import type { LocationDisplayPreference } from './types/Preferences'
 import { useThemePreference } from './hooks/useThemePreference'
 import { themeOptions } from './configs/preferences'
 import type { Programme } from './types/Programme'
+import type { ProgrammeArchiveVisibility } from './types/ProgrammeArchiveVisibility'
 import type { RefereeDetails } from './types/RefereeDetails'
 import type { ProgrammeFormValues } from './types/ProgrammeFormValues'
 import { ProgrammeTable } from './components/ProgrammeTable'
@@ -80,6 +81,48 @@ function App() {
     const [programmes, setProgrammes] = useState<Programme[]>([])
     const [referees, setReferees] = useState<RefereeDetails[]>([])
 
+    const [
+        archiveVisibility,
+        setArchiveVisibility,
+    ] = useState<ProgrammeArchiveVisibility>(() => {
+        const stored =
+            sessionStorage.getItem(
+                'programmeArchiveVisibility'
+            )
+
+        return stored === 'archived' ||
+            stored === 'all'
+            ? stored
+            : 'active'
+    })
+
+    useEffect(() => {
+        sessionStorage.setItem(
+            'programmeArchiveVisibility',
+            archiveVisibility
+        )
+    }, [archiveVisibility])
+
+    const visibleProgrammes = useMemo(() => {
+        switch (archiveVisibility) {
+            case 'active':
+                return programmes.filter(
+                    programme => !programme.archived
+                )
+
+            case 'archived':
+                return programmes.filter(
+                    programme => programme.archived
+                )
+
+            case 'all':
+                return programmes
+        }
+    }, [
+        programmes,
+        archiveVisibility,
+    ])
+
     const [refreshVersion, setRefreshVersion] = useState(0)
     const completedRefreshVersion = useRef(-1)
     const refreshPending = useRef(true)
@@ -125,10 +168,17 @@ function App() {
         useState<number | null>(null)
 
     const selectedProgramme =
-        programmes.find(
+        visibleProgrammes.find(
             programme =>
                 programme.id === selectedProgrammeId
         ) ?? null
+
+    if (
+        selectedProgrammeId !== null &&
+        selectedProgramme === null
+    ) {
+        setSelectedProgrammeId(null)
+    }
 
     const [selectedRefereeId, setSelectedRefereeId] =
         useState<number | null>(null)
@@ -707,13 +757,11 @@ function App() {
 
                     {appView === 'programmes' ? (
                         <ProgrammeTable
-                            programmes={programmes}
-                            abbreviateLocations={
-                                abbreviateLocations
-                            }
-                            selectedProgrammeId={
-                                selectedProgrammeId
-                            }
+                            programmes={visibleProgrammes}
+                            archiveVisibility={archiveVisibility}
+                            onArchiveVisibilityChange={setArchiveVisibility}
+                            abbreviateLocations={abbreviateLocations}
+                            selectedProgrammeId={selectedProgrammeId}
                             onSelectProgramme={programme =>
                                 setSelectedProgrammeId(
                                     current =>

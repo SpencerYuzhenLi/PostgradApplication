@@ -5,6 +5,7 @@ import type { Referee } from '../types/Referee'
 import { ProgrammeForm } from './ProgrammeForm'
 import { getProgrammeFormValues, type ProgrammeFormValues } from '../types/ProgrammeFormValues'
 import { toProgrammeWriteRequest } from '../types/ProgrammeWriteRequest'
+import { ProgrammeArchiveConfirmation } from './ProgrammeArchiveConfirmation'
 import { ProgrammeDeleteConfirmation } from './ProgrammeDeleteConfirmation'
 import { DiscardConfirmation } from '../components/DiscardConfirmation'
 import { ProgrammeRefereeRemovalConfirmation } from './ProgrammeRefereeRemovalConfirmation'
@@ -94,9 +95,14 @@ export function ProgrammeFormModal({
     const [deleting, setDeleting] = useState(false)
     const [deleteError, setDeleteError] = useState<string | null>(null)
     const [deleteConfirmationOpen, setDeleteConfirmationOpen] = useState(false)
+    const [archiving, setArchiving] = useState(false)
+    const [archiveError, setArchiveError] = useState<string | null>(null)
+    const [archiveConfirmationOpen, setArchiveConfirmationOpen] = useState(false)
     const [dirty, setDirty] = useState(false)
     const [discardConfirmationOpen, setDiscardConfirmationOpen] = useState(false)
     const [discardDraftConfirmationOpen, setDiscardDraftConfirmationOpen] = useState(false)
+
+    const busy = saving || deleting || archiving
 
     const [
         refereeRemovalConfirmationOpen,
@@ -138,12 +144,16 @@ export function ProgrammeFormModal({
     const closeButtonRef =
         useRef<HTMLButtonElement>(null)
 
+    const archiveButtonRef =
+        useRef<HTMLButtonElement>(null)
+
     useEffect(() => {
         closeButtonRef.current?.focus()
     }, [])
 
     const childDialogOpen =
         deleteConfirmationOpen ||
+        archiveConfirmationOpen ||
         discardConfirmationOpen ||
         discardDraftConfirmationOpen ||
         refereeRemovalConfirmationOpen ||
@@ -232,8 +242,22 @@ export function ProgrammeFormModal({
         }
     }, [childDialogOpen])
 
+    const closeArchiveConfirmation =
+        useCallback(() => {
+            if (archiving) {
+                return
+            }
+
+            setArchiveConfirmationOpen(false)
+            setArchiveError(null)
+
+            requestAnimationFrame(() => {
+                archiveButtonRef.current?.focus()
+            })
+        }, [archiving])
+
     const requestClose = useCallback(() => {
-        if (saving || deleting) {
+        if (busy) {
             return
         }
 
@@ -244,8 +268,7 @@ export function ProgrammeFormModal({
 
         onClose()
     }, [
-        saving,
-        deleting,
+        busy,
         dirty,
         onClose,
     ])
@@ -263,6 +286,11 @@ export function ProgrammeFormModal({
 
             if (messageDialog) {
                 setMessageDialog(null)
+                return
+            }
+
+            if (archiveConfirmationOpen) {
+                closeArchiveConfirmation()
                 return
             }
 
@@ -310,6 +338,8 @@ export function ProgrammeFormModal({
         }
     }, [
         messageDialog,
+        archiveConfirmationOpen,
+        closeArchiveConfirmation,
         deleteConfirmationOpen,
         discardDraftConfirmationOpen,
         discardConfirmationOpen,
@@ -333,6 +363,10 @@ export function ProgrammeFormModal({
     function handleSubmit(
         values: ProgrammeFormValues
     ) {
+        if (busy || childDialogOpen) {
+            return
+        }
+
         const removedSubmittedRefereeIds =
             getRemovedSubmittedRefereeIds(
                 initialValues,
@@ -427,10 +461,68 @@ export function ProgrammeFormModal({
         }
     }
 
+    async function handleArchive() {
+        if (
+            mode !== 'edit' ||
+            !programme ||
+            busy
+        ) {
+            return
+        }
+
+        setArchiving(true)
+        setArchiveError(null)
+
+        try {
+            const response =
+                await apiFetch(
+                    `/api/programmes/${programme.id}/archive`,
+                    {
+                        method: 'PATCH',
+
+                        headers: {
+                            'Content-Type':
+                                'application/json',
+                        },
+
+                        body: JSON.stringify({
+                            archived:
+                                !programme.archived,
+                        }),
+                    }
+                )
+
+            if (!response.ok) {
+                throw new Error(
+                    await getResponseError(response)
+                )
+            }
+
+            const updatedProgramme:
+                Programme =
+                    await response.json()
+
+            onUpdated?.(updatedProgramme)
+
+            onClose()
+        } catch (error) {
+            setArchiveError(
+                error instanceof TypeError
+                    ? 'Could not connect to the server.'
+                    : error instanceof Error
+                        ? error.message
+                        : 'Could not update the archive status.'
+            )
+        } finally {
+            setArchiving(false)
+        }
+    }
+
     async function handleDelete() {
         if (
             mode !== 'edit' ||
-            !programme
+            !programme ||
+            busy
         ) {
             return
         }
@@ -480,7 +572,10 @@ export function ProgrammeFormModal({
                 aria-modal="true"
                 aria-labelledby="programme-modal-title"
             >
-                <header className="form-modal-header">
+                <header
+                    className="form-modal-header"
+                    inert={archiveConfirmationOpen}
+                >
                     <h2 id="programme-modal-title">
                         {title}
                     </h2>
@@ -490,13 +585,16 @@ export function ProgrammeFormModal({
                         type="button"
                         className="neutral-action"
                         onClick={requestClose}
-                        disabled={saving || deleting}
+                        disabled={busy}
                     >
                         Close
                     </button>
                 </header>
 
-                <div className="form-modal-body">
+                <div
+                    className="form-modal-body"
+                    inert={archiveConfirmationOpen || archiving}
+                >
                     <div className="form-modal-body-content">
                         <ProgrammeForm
                             values={values}
@@ -515,7 +613,10 @@ export function ProgrammeFormModal({
                     </div>
                 </div>
 
-                <footer className="form-modal-footer">
+                <footer
+                    className="form-modal-footer"
+                    inert={archiveConfirmationOpen}
+                >
                     <div className="form-modal-footer-start">
                         {editingDraft ? (
                             <button
@@ -524,21 +625,38 @@ export function ProgrammeFormModal({
                                 onClick={() =>
                                     setDiscardDraftConfirmationOpen(true)
                                 }
-                                disabled={saving || deleting}
+                                disabled={busy}
                             >
                                 Discard draft
                             </button>
-                        ) : mode === 'edit' ? (
-                            <button
-                                type="button"
-                                className="destructive-action"
-                                onClick={() =>
-                                    setDeleteConfirmationOpen(true)
-                                }
-                                disabled={saving || deleting}
-                            >
-                                Delete programme
-                            </button>
+                        ) : mode === 'edit' && programme ? (
+                            <>
+                                <button
+                                    type="button"
+                                    className="destructive-action"
+                                    onClick={() =>
+                                        setDeleteConfirmationOpen(true)
+                                    }
+                                    disabled={busy}
+                                >
+                                    Delete programme
+                                </button>
+
+                                <button
+                                    ref={archiveButtonRef}
+                                    type="button"
+                                    className="neutral-action"
+                                    onClick={() => {
+                                        setArchiveError(null)
+                                        setArchiveConfirmationOpen(true)
+                                    }}
+                                    disabled={busy}
+                                >
+                                    {programme.archived
+                                        ? 'Unarchive'
+                                        : 'Archive'}
+                                </button>
+                            </>
                         ) : null}
                     </div>
 
@@ -547,7 +665,7 @@ export function ProgrammeFormModal({
                             type="button"
                             className="neutral-action"
                             onClick={requestClose}
-                            disabled={saving || deleting}
+                            disabled={busy}
                         >
                             Cancel
                         </button>
@@ -556,7 +674,7 @@ export function ProgrammeFormModal({
                             type="submit"
                             form="programme-form"
                             className="form-modal-submit"
-                            disabled={saving || deleting}
+                            disabled={busy}
                         >
                             {saving
                                 ? mode === 'add'
@@ -568,6 +686,20 @@ export function ProgrammeFormModal({
                         </button>
                     </div>
                 </footer>
+
+                {archiveConfirmationOpen &&
+                    mode === 'edit' &&
+                    programme && (
+                        <ProgrammeArchiveConfirmation
+                            programme={programme}
+                            dirty={dirty}
+                            archiving={archiving}
+                            error={archiveError}
+                            onCancel={closeArchiveConfirmation}
+                            onConfirm={handleArchive}
+                        />
+                    )
+                }
 
                 {deleteConfirmationOpen &&
                     mode === 'edit' &&

@@ -1,32 +1,29 @@
 import './RefereeDetailsPanel.css'
 import type { RefereeDetails } from '../types/RefereeDetails'
+import type { RefereeProgrammeAssignment } from '../types/RefereeProgrammeAssignment'
 import { useScrollable } from '../hooks/useScrollable'
 
-interface RefereeDetailsPanelProps {
-    referee: RefereeDetails
-    onClose: () => void
-    onEdit: () => void
+
+interface RefereeReferenceSectionProps {
+    title: string
+    programmes: RefereeProgrammeAssignment[]
+    emptyMessage: string
 }
 
-export function RefereeDetailsPanel({
-    referee,
-    onClose,
-    onEdit,
-}: RefereeDetailsPanelProps) {
-
-    const {
-        ref: panelRef,
-        scrollable,
-    } = useScrollable<HTMLElement>()
+function RefereeReferenceSection({
+    title,
+    programmes,
+    emptyMessage,
+}: RefereeReferenceSectionProps) {
 
     const submittedCount =
-        referee.programmes.filter(
+        programmes.filter(
             programme =>
                 programme.submitted
         ).length
 
     const sortedProgrammes =
-        [...referee.programmes].sort(
+        [...programmes].sort(
             (a, b) => {
                 if (
                     a.submitted !==
@@ -61,6 +58,92 @@ export function RefereeDetailsPanel({
                         )
                 )
             }
+        )
+
+    return (
+        <section className="referee-details-section">
+            <div className="referee-details-divider" />
+
+            <div className="referee-details-section-header">
+                <h2>{title}</h2>
+
+                <span className="referee-details-section-summary">
+                    {submittedCount}
+                    {' / '}
+                    {programmes.length}
+                </span>
+            </div>
+
+            {sortedProgrammes.length > 0 ? (
+                <div className="referee-reference-list">
+                    {sortedProgrammes.map(
+                        programme => (
+                            <div
+                                key={
+                                    programme.programmeId
+                                }
+                                className="referee-reference-row"
+                            >
+                                <span className="referee-reference-programme">
+                                    {
+                                        programme
+                                            .programmeShortName
+                                    }
+                                </span>
+
+                                <span className="referee-reference-deadline">
+                                    {
+                                        programme.deadline ??
+                                        ''
+                                    }
+                                </span>
+
+                                <span className="referee-reference-status">
+                                    {programme.submitted
+                                        ? 'Submitted'
+                                        : 'Outstanding'}
+                                </span>
+                            </div>
+                        )
+                    )}
+                </div>
+            ) : (
+                <p className="referee-reference-empty">
+                    {emptyMessage}
+                </p>
+            )}
+        </section>
+    )
+}
+
+
+interface RefereeDetailsPanelProps {
+    referee: RefereeDetails
+    onClose: () => void
+    onEdit: () => void
+}
+
+export function RefereeDetailsPanel({
+    referee,
+    onClose,
+    onEdit,
+}: RefereeDetailsPanelProps) {
+
+    const {
+        ref: panelRef,
+        scrollable,
+    } = useScrollable<HTMLElement>()
+
+    const activeProgrammes =
+        referee.programmes.filter(
+            programme =>
+                !programme.archived
+        )
+
+    const archivedProgrammes =
+        referee.programmes.filter(
+            programme =>
+                programme.archived
         )
 
     return (
@@ -111,58 +194,19 @@ export function RefereeDetailsPanel({
                 )}
             </div>
 
-            <section className="referee-details-section">
-                <div className="referee-details-divider" />
+            <RefereeReferenceSection
+                title="Active References"
+                programmes={activeProgrammes}
+                emptyMessage="No active programmes assigned."
+            />
 
-                <div className="referee-details-section-header">
-                    <h2>References</h2>
-
-                    <span className="referee-details-section-summary">
-                        {submittedCount}
-                        {' / '}
-                        {referee.programmes.length}
-                    </span>
-                </div>
-
-                {sortedProgrammes.length > 0 ? (
-                    <div className="referee-reference-list">
-                        {sortedProgrammes.map(
-                            programme => (
-                                <div
-                                    key={
-                                        programme.programmeId
-                                    }
-                                    className="referee-reference-row"
-                                >
-                                    <span className="referee-reference-programme">
-                                        {
-                                            programme
-                                                .programmeShortName
-                                        }
-                                    </span>
-
-                                    <span className="referee-reference-deadline">
-                                        {
-                                            programme.deadline ??
-                                            ''
-                                        }
-                                    </span>
-
-                                    <span className="referee-reference-status">
-                                        {programme.submitted
-                                            ? 'Submitted'
-                                            : 'Outstanding'}
-                                    </span>
-                                </div>
-                            )
-                        )}
-                    </div>
-                ) : (
-                    <p className="referee-reference-empty">
-                        No programmes assigned.
-                    </p>
-                )}
-            </section>
+            {archivedProgrammes.length > 0 && (
+                <RefereeReferenceSection
+                    title="Archived References"
+                    programmes={archivedProgrammes}
+                    emptyMessage="No archived programmes assigned."
+                />
+            )}
         </aside>
     )
 }

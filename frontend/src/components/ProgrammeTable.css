@@ -66,6 +66,8 @@ main {
 }
 
 .find-active-indicator {
+    display: none;
+
     position: absolute;
 
     top: 0.05rem;
@@ -291,14 +293,9 @@ main {
 }
 
 .filter-dropdown:last-child
-.filter-dropdown-menu {
-    right: 0;
-    left: auto;
-}
-
-.filter-dropdown:last-child
 .filter-dropdown-trigger {
     border-right: none;
+    border-radius: 0 0.3rem 0.3rem 0;
 }
 
 .column-menu-trigger {
@@ -429,6 +426,33 @@ main {
     accent-color: var(--accent);
 }
 
+/* ---------- View menu sections ---------- */
+
+.view-menu-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.view-menu-section + .view-menu-section {
+    margin-top: 0.3rem;
+    padding-top: 0.4rem;
+
+    border-top: 1px solid var(--border);
+}
+
+.view-menu-section-title {
+    padding: 0.2rem 0.3rem;
+
+    color: var(--text);
+
+    font-size: 0.7rem;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
 
 /* =========================================================
    Table area
@@ -446,7 +470,7 @@ main {
     touch-action: pan-y;
 }
 
-table-area:focus {
+.table-area:focus {
     outline: none;
 }
 
@@ -866,17 +890,26 @@ thead .pinned-programme {
         display: none;
     }
 
+    .find-filter .search-label {
+        border-right: none;
+    }
+
     /*
      * Filter mode.
      */
+    .find-filter
+    .filter-expanded-content {
+        display: flex;
+    }
+
     .find-filter
     .search-expanded-content {
         display: none;
     }
 
-    .find-filter
-    .filter-expanded-content {
-        display: flex;
+    .find-search .filter-label {
+        border-right: none;
+        border-radius: 0.3rem;
     }
 
     /*
@@ -885,6 +918,13 @@ thead .pinned-programme {
      */
     .find-filter .filters {
         flex: 0 0 auto;
+    }
+
+    /* ---------- Collapsed control indicators ---------- */
+
+    .find-search .filter-label .find-active-indicator,
+    .find-filter .search-label .find-active-indicator {
+        display: block;
     }
 
     /*

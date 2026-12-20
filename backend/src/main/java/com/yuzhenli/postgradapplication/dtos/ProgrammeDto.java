@@ -26,6 +26,7 @@ public record ProgrammeDto(
         Degree degree,
 
         Status status,
+        boolean archived,
 
         LocalDate applicationOpens,
         LocalDate applicationDeadline,

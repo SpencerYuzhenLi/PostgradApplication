@@ -156,8 +156,7 @@ tr:first-child th {
 
 /* ---------- References count ---------- */
 
-.referee-table th:nth-child(3),
-.referee-table td:nth-child(3) {
+.referee-table .referee-reference-count {
     font-variant-numeric: tabular-nums;
 }
 

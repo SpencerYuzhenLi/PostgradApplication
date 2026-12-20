@@ -100,6 +100,26 @@ public class ProgrammeService {
     }
 
     @Transactional
+    public ProgrammeDto updateArchiveStatus(
+            Integer id,
+            boolean archived
+    ) {
+        Programme programme = programmeRepository
+                .findById(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Programme not found"
+                        )
+                );
+
+        programme.setArchived(archived);
+
+        return programmeMapper
+                .toProgrammeDto(programme);
+    }
+
+    @Transactional
     public void deleteProgramme(Integer id) {
         Programme programme = programmeRepository
                 .findById(id)

@@ -190,7 +190,7 @@
    Responsive behaviour
    ========================================================= */
 
-@container form-modal (max-width: 25rem) {
+@container form-modal (max-width: 27rem) {
     .form-modal-footer {
         align-items: stretch;
         flex-direction: column;

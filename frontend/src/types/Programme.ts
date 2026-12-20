@@ -23,6 +23,7 @@ export type Status =
     | 'PREPARING'
     | 'SUBMITTED'
     | 'SHORTLISTED'
+    | 'WAITLISTED'
     | 'ACCEPTED'
     | 'REJECTED'
 
@@ -44,6 +45,7 @@ export interface Programme {
     degree: Degree | null
 
     status: Status | null
+    archived: boolean
 
     applicationOpens: string | null
     applicationDeadline: string | null

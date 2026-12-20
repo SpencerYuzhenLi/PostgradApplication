@@ -151,6 +151,32 @@
     font-weight: 400;
 }
 
+/* ---------- Archive state ---------- */
+
+.details-archive-state {
+    margin-top: 0.4rem;
+
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+
+    color: var(--text);
+
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.details-archive-state.active {
+    color: var(--accent);
+}
+
+.details-archive-icon {
+    flex: 0 0 auto;
+
+    width: 0.9rem;
+    height: 0.9rem;
+}
+
 
 /* ---------- Detail rows ---------- */
 

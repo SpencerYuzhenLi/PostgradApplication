@@ -9,12 +9,13 @@ import {
     type FilterFn,
 } from '@tanstack/react-table'
 import type { Programme } from '../types/Programme'
+import type { ProgrammeArchiveVisibility } from '../types/ProgrammeArchiveVisibility'
 import {
     programmeTableFeatures,
     type ProgrammeTableFeatures,
 } from '../configs/programmeTableFeatures'
 import { ProgrammeMultiSelectFilter } from './ProgrammeMultiSelectFilter'
-import { ColumnVisibilityMenu } from './ColumnVisibilityMenu'
+import { ProgrammeViewMenu } from './ProgrammeViewMenu'
 import {
     regionNames,
     regionAbbreviations,
@@ -285,6 +286,9 @@ const columns:
 interface StoredProgrammeTableState {
     search: string
     columnFilters: ColumnFiltersState
+}
+
+interface StoredProgrammeTablePreferences {
     sorting: SortingState
     columnVisibility: ProgrammeColumnVisibility
 }
@@ -296,7 +300,11 @@ const DEFAULT_PROGRAMME_SORTING: SortingState = [
     },
 ]
 
-const PROGRAMME_TABLE_STATE_KEY = 'programmeTableState'
+const PROGRAMME_TABLE_STATE_KEY =
+    'programmeTableState'
+
+const PROGRAMME_TABLE_PREFERENCES_KEY =
+    'programmeTablePreferences'
 
 function loadProgrammeTableState():
     StoredProgrammeTableState | null {
@@ -323,11 +331,43 @@ function loadProgrammeTableState():
     }
 }
 
+function loadProgrammeTablePreferences():
+    StoredProgrammeTablePreferences | null {
+
+    const stored =
+        localStorage.getItem(
+            PROGRAMME_TABLE_PREFERENCES_KEY
+        )
+
+    if (stored === null) {
+        return null
+    }
+
+    try {
+        return JSON.parse(
+            stored
+        ) as StoredProgrammeTablePreferences
+    } catch {
+        localStorage.removeItem(
+            PROGRAMME_TABLE_PREFERENCES_KEY
+        )
+
+        return null
+    }
+}
 
 
 interface ProgrammeTableProps {
     programmes: Programme[]
     abbreviateLocations: boolean
+
+    archiveVisibility:
+        ProgrammeArchiveVisibility
+
+    onArchiveVisibilityChange: (
+        visibility: ProgrammeArchiveVisibility
+    ) => void
+
     selectedProgrammeId: number | null
     onSelectProgramme: (programme: Programme) => void
 }
@@ -335,11 +375,14 @@ interface ProgrammeTableProps {
 export function ProgrammeTable({
     programmes,
     abbreviateLocations,
+    archiveVisibility,
+    onArchiveVisibilityChange,
     selectedProgrammeId,
     onSelectProgramme,
 }: ProgrammeTableProps) {
 
     const [storedTableState] = useState(loadProgrammeTableState)
+    const [storedTablePreferences] = useState(loadProgrammeTablePreferences)
 
     type ExpandedFindControl = 'search' | 'filter'
 
@@ -377,13 +420,13 @@ export function ProgrammeTable({
 
     const [sorting, setSorting] =
         useState<SortingState>(
-            storedTableState?.sorting ??
-                DEFAULT_PROGRAMME_SORTING
+            storedTablePreferences?.sorting ??
+            DEFAULT_PROGRAMME_SORTING
         )
 
     const [columnVisibility, setColumnVisibility] =
         useState<ProgrammeColumnVisibility>(
-            storedTableState?.columnVisibility ??
+            storedTablePreferences?.columnVisibility ??
             initialColumnVisibility
         )
 
@@ -391,8 +434,6 @@ export function ProgrammeTable({
         const state: StoredProgrammeTableState = {
             search,
             columnFilters,
-            sorting,
-            columnVisibility,
         }
 
         sessionStorage.setItem(
@@ -402,6 +443,20 @@ export function ProgrammeTable({
     }, [
         search,
         columnFilters,
+    ])
+
+    useEffect(() => {
+        const preferences:
+            StoredProgrammeTablePreferences = {
+                sorting,
+                columnVisibility,
+            }
+
+        localStorage.setItem(
+            PROGRAMME_TABLE_PREFERENCES_KEY,
+            JSON.stringify(preferences)
+        )
+    }, [
         sorting,
         columnVisibility,
     ])
@@ -664,9 +719,13 @@ export function ProgrammeTable({
                         {programmes.length}
                     </p>
 
-                    <ColumnVisibilityMenu
+                    <ProgrammeViewMenu
                         controls={viewControls}
                         getColumns={getColumns}
+                        archiveVisibility={archiveVisibility}
+                        onArchiveVisibilityChange={
+                            onArchiveVisibilityChange
+                        }
                     />
                 </div>
             </div>

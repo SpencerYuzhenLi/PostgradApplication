@@ -2,6 +2,8 @@ import './ProgrammeDetailsPanel.css'
 import type { Programme } from '../types/Programme'
 import { DetailRow } from '../components/DetailRow'
 import { useScrollable } from '../hooks/useScrollable'
+import { ArchiveIcon } from '../icons/ArchiveIcon'
+import { ActiveIcon } from '../icons/ActiveIcon'
 import { ExternalLinkIcon } from '../icons/ExternalLinkIcon'
 
 
@@ -116,6 +118,30 @@ export function ProgrammeDetailsPanel({
                         {programme.programmeLength}
                     </div>
                 )}
+
+                <div
+                    className={
+                        programme.archived
+                            ? 'details-archive-state archived'
+                            : 'details-archive-state active'
+                    }
+                >
+                    {programme.archived ? (
+                        <ArchiveIcon
+                            className="details-archive-icon"
+                        />
+                    ) : (
+                        <ActiveIcon
+                            className="details-archive-icon"
+                        />
+                    )}
+
+                    <span>
+                        {programme.archived
+                            ? 'Archived'
+                            : 'Active'}
+                    </span>
+                </div>
             </div>
 
             {hasRequirements && (
@@ -199,17 +225,25 @@ export function ProgrammeDetailsPanel({
                     <h2>Referees</h2>
 
                     <div className="details-section-content">
-                        {programme.referees.map(referee => (
-                            <DetailRow
-                                key={referee.id}
-                                label={referee.name}
-                                value={
-                                    referee.submitted
-                                        ? 'Submitted'
-                                        : 'Outstanding'
-                                }
-                            />
-                        ))}
+                        {[...programme.referees]
+                            .sort(
+                                (a, b) =>
+                                    a.name.localeCompare(
+                                        b.name
+                                    )
+                            )
+                            .map(referee => (
+                                <DetailRow
+                                    key={referee.id}
+                                    label={referee.name}
+                                    value={
+                                        referee.submitted
+                                            ? 'Submitted'
+                                            : 'Outstanding'
+                                    }
+                                />
+                            ))
+                        }
                     </div>
                 </section>
             )}

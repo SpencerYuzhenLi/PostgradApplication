@@ -2,6 +2,7 @@ package com.yuzhenli.postgradapplication.controllers;
 
 import com.yuzhenli.postgradapplication.dtos.ProgrammeDto;
 import com.yuzhenli.postgradapplication.dtos.ProgrammeWriteDto;
+import com.yuzhenli.postgradapplication.dtos.ProgrammeArchiveWriteDto;
 import com.yuzhenli.postgradapplication.services.ProgrammeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +37,19 @@ public class ProgrammeController {
             @Valid @RequestBody ProgrammeWriteDto request
     ) {
         return programmeService.updateProgramme(id, request);
+    }
+
+    @PatchMapping("/{id}/archive")
+    public ProgrammeDto updateArchiveStatus(
+            @PathVariable Integer id,
+            @Valid @RequestBody
+            ProgrammeArchiveWriteDto request
+    ) {
+        return programmeService
+                .updateArchiveStatus(
+                        id,
+                        request.archived()
+                );
     }
 
     @DeleteMapping("/{id}")

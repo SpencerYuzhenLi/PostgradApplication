@@ -41,6 +41,58 @@ PostgradApplication/
 └── README.md
 ```
 
+## Programme management
+
+### Application statuses
+
+The following application statuses are supported:
+
+- Considering
+- Preparing
+- Submitted
+- Shortlisted
+- Waitlisted
+- Accepted
+- Rejected
+
+Application status may also be left unspecified.
+
+### Programme archiving
+
+Programmes can be archived independently of their application status.
+
+Archiving preserves all programme information, application statuses, deadlines, links, notes, referee assignments and reference submission statuses.
+
+New programmes are active by default.
+
+To archive or unarchive a programme, open its Edit Programme modal and select Archive or Unarchive. Both operations require confirmation and do not save unrelated form changes.
+
+The View menu provides three programme visibility options:
+
+- Active only
+- Archived only
+- All programmes
+
+Active only is the default for a fresh browser session.
+
+Archive visibility operates independently of search, column filters, sorting and column visibility.
+
+The programme details panel displays whether the selected programme is active or archived.
+
+### Referee tracking
+
+Reference assignments are separated into active and archived categories according to the associated programme's archived state.
+
+The referee table displays separate submitted / assigned counts for active and archived references.
+
+The referee details panel displays separate Active References and Archived References sections. The archived section is omitted when there are no archived assignments.
+
+Within each section, references are sorted by submission status, deadline and programme short name, with outstanding references appearing first.
+
+Archiving or unarchiving a programme moves its reference assignments between categories without changing their submission statuses.
+
+Referee tracking is independent of the programme table's archive visibility setting.
+
 ## Local architecture
 
 The application runs entirely on the local computer.
@@ -334,6 +386,32 @@ Closing or refreshing the browser tab may discard unsaved in-memory form state.
 - Concurrent edits to the same record in multiple tabs may overwrite one another.
 - An interrupted write request may have completed on the server even if the frontend did not receive its response.
 - Runtime logs accumulate and may require periodic cleanup.
+
+## Browser preferences and session state
+
+Persistent display preferences are stored in local storage:
+
+- Appearance preference
+- Location name display preference
+- Programme table column visibility
+- Programme table sorting
+
+Temporary working state is stored in session storage:
+
+- Programme search query
+- Programme column filters
+- Programme archive visibility
+- Saved programme draft
+
+Persistent preferences survive ordinary browser restarts.
+
+Temporary working state is retained during page refreshes and navigation between application views, but normally resets when a fresh browser session is opened.
+
+Browser session restoration may also restore session storage.
+
+Development mode and standalone mode use different browser origins and therefore maintain independent preferences and session state.
+
+Programme information, archive states and reference assignments are stored in PostgreSQL rather than browser storage.
 
 ## Runtime files
 

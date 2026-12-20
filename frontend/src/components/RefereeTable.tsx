@@ -54,6 +54,7 @@ export function RefereeTable({
                             <col className="referee-name-column" />
                             <col />
                             <col />
+                            <col />
                         </colgroup>
 
                         <thead>
@@ -66,8 +67,12 @@ export function RefereeTable({
                                     Email
                                 </th>
 
-                                <th>
-                                    References
+                                <th className="referee-reference-count">
+                                    Active references
+                                </th>
+
+                                <th className="referee-reference-count">
+                                    Archived references
                                 </th>
                             </tr>
 
@@ -75,21 +80,36 @@ export function RefereeTable({
                                 className="referee-header-boundary"
                                 aria-hidden="true"
                             >
-                                <th colSpan={3} />
+                                <th colSpan={4} />
                             </tr>
                         </thead>
 
                         <tbody>
                             {referees.map(
                                 referee => {
-                                    const submittedCount =
-                                        referee.programmes
-                                            .filter(
-                                                programme =>
-                                                    programme
-                                                        .submitted
-                                            )
-                                            .length
+                                    const activeProgrammes =
+                                        referee.programmes.filter(
+                                            programme =>
+                                                !programme.archived
+                                        )
+
+                                    const archivedProgrammes =
+                                        referee.programmes.filter(
+                                            programme =>
+                                                programme.archived
+                                        )
+
+                                    const activeSubmittedCount =
+                                        activeProgrammes.filter(
+                                            programme =>
+                                                programme.submitted
+                                        ).length
+
+                                    const archivedSubmittedCount =
+                                        archivedProgrammes.filter(
+                                            programme =>
+                                                programme.submitted
+                                        ).length
 
                                     return (
                                         <tr
@@ -136,16 +156,16 @@ export function RefereeTable({
                                                 }
                                             </td>
 
-                                            <td>
-                                                {
-                                                    submittedCount
-                                                }
+                                            <td className="referee-reference-count">
+                                                {activeSubmittedCount}
                                                 {' / '}
-                                                {
-                                                    referee
-                                                        .programmes
-                                                        .length
-                                                }
+                                                {activeProgrammes.length}
+                                            </td>
+
+                                            <td className="referee-reference-count">
+                                                {archivedSubmittedCount}
+                                                {' / '}
+                                                {archivedProgrammes.length}
                                             </td>
                                         </tr>
                                     )

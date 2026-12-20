@@ -3,4 +3,5 @@ export interface RefereeProgrammeAssignment {
     programmeShortName: string
     deadline: string | null
     submitted: boolean
+    archived: boolean
 }
